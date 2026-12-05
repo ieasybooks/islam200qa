@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/ieasybooks/islam200qa/compare/v1.0.1...v2.0.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* rebuild the app with Expo, with its lessons on R2 and an App Store release ([#20](https://github.com/ieasybooks/islam200qa/issues/20))
+
+### Features
+
+* rebuild the app with Expo, with its lessons on R2 and an App Store release ([#20](https://github.com/ieasybooks/islam200qa/issues/20)) ([5714c5a](https://github.com/ieasybooks/islam200qa/commit/5714c5a1ef32b5e191bb9e5d99ec714e51848608))
+
 ## [1.0.1](https://github.com/ieasybooks/islam200qa/compare/v1.0.0...v1.0.1) (2026-11-19)
 
 
