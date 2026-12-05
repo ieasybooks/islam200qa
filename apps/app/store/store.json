@@ -1,0 +1,38 @@
+{
+  "name": "Islam in 200 Q&A",
+  "languages": {
+    "ar": {
+      "appStore": "ar-SA",
+      "googlePlay": "ar",
+      "appGallery": "ar"
+    }
+  },
+  "appStore": {
+    "supportUrl": "https://islam200qa.ieasybooks.com/support",
+    "marketingUrl": "https://islam200qa.ieasybooks.com/",
+    "privacyUrl": "https://islam200qa.ieasybooks.com/privacy",
+    "copyrightHolder": "الكتب المُيسّرة"
+  },
+  "appGallery": {
+    "appId": "115120279"
+  },
+  "audit": {
+    "appStore": {
+      "bundleId": "com.ieasybooks.islam200qa",
+      "ageRating": "FOUR_PLUS"
+    },
+    "googlePlay": {
+      "packageName": "com.easybooks.islam200qa",
+      "contact": {
+        "email": "easybooksdev@gmail.com",
+        "website": "https://islam200qa.ieasybooks.com",
+        "phone": ""
+      }
+    },
+    "appGallery": {
+      "ageRating": "3+",
+      "privacyUrl": "https://islam200qa.ieasybooks.com/privacy",
+      "dataRightsUrl": "https://islam200qa.ieasybooks.com/support"
+    }
+  }
+}

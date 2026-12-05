@@ -1,31 +1,26 @@
-// Checks the build as Cloudflare serves it, on this machine: wrangler dev
-// (wrangler.jsonc) on a free loopback port, without Cloudflare credentials.
-// Build it first (bun run web:build).
+// Checks the export as Cloudflare serves it, on this machine: wrangler dev (wrangler.jsonc) on a
+// free loopback port, without Cloudflare credentials. Build it first (bun run web:build).
 //
 //   bun scripts/test-hosting.ts            (bun run web:test)
-//   bun scripts/test-hosting.ts --online   (let the pages reach other sites too, and list them)
+//   bun scripts/test-hosting.ts --online   (let the pages reach the media host too, and list it)
 //
-// 1. Everything scripts/hosting.ts expects: every file, the app's addresses
-//    and addresses that aren't files.
-// 2. Headless Chromium opens /, /privacy and a question, each in a fresh
-//    profile, and waits for the app to show its page. Every request the page
-//    and its service worker make stays on the site, CanvasKit and Roboto among
-//    them, and the engine loads every font. Requests to other sites are
-//    blocked; the only ones are a question's YouTube player, an iframe the
-//    page embeds (lib/widgets/video_player.dart), which loads as the question
-//    opens. With --online they go through, and it lists every host each page
-//    reached, by frame: nothing is played.
+// 1. Everything scripts/hosting.ts expects: every page and file, and the not-found page for
+//    addresses that aren't files.
+// 2. Headless Chromium opens /, /privacy and a question, each in a fresh profile, and waits for
+//    the app to start. No script fails, every request to the site succeeds, the fonts load from
+//    it, and the only other host asked is the media host, for a lesson's poster: requests to it
+//    are blocked unless --online.
+// 3. A visitor of the Flutter app: a page its service worker controls, with its cache, gets the
+//    site's flutter_service_worker.js as an update, which deletes the cache, unregisters itself
+//    and reloads the page.
 import { spawn } from "node:child_process";
 import { createServer, type AddressInfo } from "node:net";
 import { join } from "node:path";
-import { chromium, type Browser, type Request } from "playwright";
-import { ROOT, hostingProblems } from "./hosting.ts";
+import { chromium, type Browser } from "playwright";
+import { hostingProblems, MEDIA_URL, ROOT } from "./hosting.ts";
 
-// The home page opens the bookmarked question, or the first.
+// The home page, a page of the site's own, and a question with its poster.
 export const PAGES = ["/", "/privacy", "/12"];
-
-// The iframes the app embeds itself: a question's explanation.
-const EMBEDS = [/^https:\/\/www\.youtube\.com\/embed\//, /^https:\/\/drive\.google\.com\/file\/d\//];
 
 async function freePort(): Promise<number> {
   const socket = createServer();
@@ -35,7 +30,7 @@ async function freePort(): Promise<number> {
   return port;
 }
 
-// Starts wrangler dev; resolves with its address and a function that stops it.
+/** Starts wrangler dev; resolves with its address and a function that stops it. */
 async function serve(): Promise<{ site: string; stop: () => Promise<void> }> {
   const port = await freePort();
   const site = `http://127.0.0.1:${port}`;
@@ -60,7 +55,7 @@ async function serve(): Promise<{ site: string; stop: () => Promise<void> }> {
     if (failed) throw failed;
     if (server.exitCode !== null) throw new Error(`wrangler dev exited:\n${logs}`);
     try {
-      const response = await fetch(`${site}/version.json`, { signal: AbortSignal.timeout(1_000) });
+      const response = await fetch(`${site}/`, { signal: AbortSignal.timeout(1_000) });
       await response.arrayBuffer();
       if (response.ok) return { site, stop };
     } catch {
@@ -72,78 +67,98 @@ async function serve(): Promise<{ site: string; stop: () => Promise<void> }> {
   throw new Error(`wrangler dev didn't start:\n${logs}`);
 }
 
-type Seen = { url: string; by: string };
-
-// Opens path in a fresh profile and records every request until the app has
-// shown its page and the network has settled.
+/** Opens path in a fresh profile and records what it asks for until the app has started and the network has settled. */
 async function open(browser: Browser, site: string, path: string, online: boolean) {
-  const context = await browser.newContext({ serviceWorkers: "allow" });
-  const seen: Seen[] = [];
-  const messages: string[] = [];
+  const context = await browser.newContext();
+  const requests: string[] = [];
+  const failures: string[] = [];
+  const errors: string[] = [];
   try {
     const page = await context.newPage();
-    // Who made a request: the page, its service worker, or an iframe the page
-    // embeds (with anything inside it), by the address it opened.
-    const by = (request: Request) => {
-      if (request.serviceWorker()) return "service worker";
-      let frame = request.frame();
-      if (frame === page.mainFrame()) return "page";
-      while (frame.parentFrame() && frame.parentFrame() !== page.mainFrame()) frame = frame.parentFrame()!;
-      const opening = frame === request.frame() && request.isNavigationRequest();
-      return `iframe ${opening ? request.url() : frame.url()}`;
-    };
-    context.on("request", (request) => seen.push({ url: request.url(), by: by(request) }));
-    page.on("console", (message) => messages.push(message.text()));
+    page.on("request", (request) => requests.push(request.url()));
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("response", (response) => {
+      if (response.url().startsWith(`${site}/`) && response.status() >= 400) failures.push(`${response.url()}: HTTP ${response.status()}`);
+    });
+    page.on("requestfailed", (request) => {
+      if (request.url().startsWith(`${site}/`)) failures.push(`${request.url()}: ${request.failure()?.errorText}`);
+    });
     if (!online) await context.route((url) => !url.href.startsWith(site), (route) => route.abort());
     await page.goto(site + path);
-    // The app removes the splash once it has shown its page (FlutterNativeSplash.remove()).
-    const started = await page
-      .waitForFunction(() => !document.getElementById("splash"), null, { timeout: 60_000 })
-      .then(() => true, () => false);
     await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => {});
-    await page.waitForTimeout(online ? 5_000 : 1_000);
-    return { started, seen, messages };
+    // The app has started once it has drawn the page with the interface's font.
+    const fonts = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/"/g, ""));
+    });
+    return { requests, failures, errors, fonts };
   } finally {
     await context.close();
   }
 }
 
-export async function requestProblems(site: string, online = false): Promise<{ problems: string[]; report: string[] }> {
+export async function pageProblems(browser: Browser, site: string, online = false): Promise<{ problems: string[]; report: string[] }> {
   const problems: string[] = [];
   const report: string[] = [];
-  const browser = await chromium.launch();
-  try {
-    for (const path of PAGES) {
-      const { started, seen, messages } = await open(browser, site, path, online);
-      if (!started) problems.push(`${path}: the app didn't show its page within a minute`);
-      const own = seen.filter((s) => !s.by.startsWith("iframe"));
-      const embedded = seen.filter((s) => s.by.startsWith("iframe"));
-      // The site's own addresses, and data and blobs the page made itself.
-      const onSite = (url: string) => url.startsWith(`${site}/`) || url.startsWith(`blob:${site}/`) || url.startsWith("data:");
-      for (const s of own) {
-        if (!onSite(s.url)) problems.push(`${path}: the ${s.by} requested ${s.url}`);
-      }
-      for (const s of embedded) {
-        const frame = s.by.slice("iframe ".length);
-        if (!EMBEDS.some((embed) => embed.test(frame))) problems.push(`${path}: an iframe the app doesn't embed, ${frame}, requested ${s.url}`);
-      }
-      if (!own.some((s) => /\/canvaskit\/.*\.wasm$/.test(s.url))) problems.push(`${path}: CanvasKit didn't load from the site`);
-      if (!own.some((s) => /\/fonts\/roboto\/.*\.woff2$/.test(s.url))) problems.push(`${path}: Roboto didn't load from the site`);
-      for (const message of messages.filter((m) => /failed to load font/i.test(m))) problems.push(`${path}: ${message}`);
-
-      const hosts = (list: Seen[]) => [...new Set(list.map((s) => new URL(s.url).host))].sort();
-      const outside = hosts(own.filter((s) => !onSite(s.url)));
-      report.push(
-        `${path}: ${own.length} requests by the page and its service worker, to ${outside.length ? outside.join(", ") : "the site only"}; ` +
-          (embedded.length
-            ? `${embedded.length} by the YouTube player it embeds${online ? `, to ${hosts(embedded).join(", ")}` : " (blocked)"}`
-            : "no embedded player"),
-      );
-    }
-  } finally {
-    await browser.close();
+  const media = new URL(MEDIA_URL).host;
+  for (const path of PAGES) {
+    const { requests, failures, errors, fonts } = await open(browser, site, path, online);
+    for (const error of errors) problems.push(`${path}: a script failed: ${error}`);
+    for (const failure of failures) problems.push(`${path}: ${failure}`);
+    if (!fonts.includes("IBMPlexSansArabic_400Regular")) problems.push(`${path}: the interface's font didn't load (loaded: ${fonts.join(", ") || "none"})`);
+    const onSite = (url: string) => url.startsWith(`${site}/`) || url.startsWith("data:") || url.startsWith("blob:");
+    const elsewhere = [...new Set(requests.filter((url) => !onSite(url)).map((url) => new URL(url).host))].sort();
+    for (const host of elsewhere.filter((h) => h !== media)) problems.push(`${path}: asked ${host}, which the site doesn't use`);
+    report.push(`${path}: ${requests.length} requests, to ${elsewhere.length ? `the site and ${elsewhere.join(", ")}${online ? "" : " (blocked)"}` : "the site only"}; fonts ${fonts.join(", ")}`);
   }
   return { problems, report };
+}
+
+// The Flutter app's service worker, as far as it matters here: it takes the pages it opens and
+// keeps the app's files in its cache.
+const FLUTTER_WORKER = `
+self.addEventListener("install", (event) => { self.skipWaiting(); event.waitUntil(caches.open("flutter-app-cache").then((c) => c.put("/main.dart.js", new Response("main")))); });
+self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+self.addEventListener("fetch", () => {});
+`;
+
+/** A visitor of the Flutter app comes back: the site's flutter_service_worker.js must take its service worker away. */
+export async function killSwitchProblems(browser: Browser, site: string): Promise<string[]> {
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    let flutter = true;
+    await context.route("**/flutter_service_worker.js*", (route) =>
+      flutter ? route.fulfill({ contentType: "text/javascript", body: FLUTTER_WORKER }) : route.continue(),
+    );
+    await page.goto(`${site}/`);
+    await page.evaluate(() => navigator.serviceWorker.register("/flutter_service_worker.js?v=1"));
+    const controlled = await page
+      .waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 15_000 })
+      .then(() => true, () => false);
+    if (!controlled) return ["the stand-in for the Flutter app's service worker never took the page, so the update couldn't be tried"];
+    let reloads = 0;
+    page.on("framenavigated", (frame) => {
+      if (frame === page.mainFrame()) reloads++;
+    });
+    flutter = false;
+    await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.update())).catch(() => {});
+    for (let i = 0; i < 60; i++) {
+      await page.waitForTimeout(250);
+      const state = await page
+        .evaluate(async () => ({ workers: (await navigator.serviceWorker.getRegistrations()).length, caches: (await caches.keys()).length }))
+        .catch(() => undefined);
+      if (state && state.workers === 0 && state.caches === 0 && reloads > 0) return [];
+      if (i === 59) {
+        return [
+          `/flutter_service_worker.js: after the update, ${state ? `${state.workers} service workers and ${state.caches} caches are left` : "the page didn't answer"}, and the page reloaded ${reloads} times`,
+        ];
+      }
+    }
+    return [];
+  } finally {
+    await context.close();
+  }
 }
 
 if (import.meta.main) {
@@ -154,17 +169,29 @@ if (import.meta.main) {
     const problems = await hostingProblems(site);
     if (problems.length) {
       failed = true;
-      console.error(`Cloudflare (wrangler dev) doesn't serve build/web as expected:\n${problems.map((p) => `  - ${p}`).join("\n")}`);
+      console.error(`Cloudflare (wrangler dev) doesn't serve apps/app/dist as expected:\n${problems.map((p) => `  - ${p}`).join("\n")}`);
     } else {
-      console.log("Hosting: every file, the app's addresses and addresses that aren't files are served as expected.");
+      console.log("Hosting: every page, every file and the not-found page are served as expected.");
     }
-    const requests = await requestProblems(site, online);
-    for (const line of requests.report) console.log(`  ${line}`);
-    if (requests.problems.length) {
-      failed = true;
-      console.error(`The pages load something they shouldn't:\n${requests.problems.map((p) => `  - ${p}`).join("\n")}`);
-    } else {
-      console.log("Requests: the pages and their service worker load only from the site.");
+    const browser = await chromium.launch();
+    try {
+      const pages = await pageProblems(browser, site, online);
+      for (const line of pages.report) console.log(`  ${line}`);
+      if (pages.problems.length) {
+        failed = true;
+        console.error(`The pages don't start as they should:\n${pages.problems.map((p) => `  - ${p}`).join("\n")}`);
+      } else {
+        console.log(`Pages: the app starts, with its fonts from the site and nothing else but ${new URL(MEDIA_URL).host}.`);
+      }
+      const kill = await killSwitchProblems(browser, site);
+      if (kill.length) {
+        failed = true;
+        console.error(`The Flutter app's service worker stays:\n${kill.map((p) => `  - ${p}`).join("\n")}`);
+      } else {
+        console.log("Flutter's service worker: replaced, its cache deleted, unregistered, and the page reloaded.");
+      }
+    } finally {
+      await browser.close();
     }
   } finally {
     await stop();

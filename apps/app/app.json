@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "الإسلام في ٢٠٠ سؤال وجواب",
+    "slug": "islam200qa",
+    "scheme": "islam200qa",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#131110",
+    "icon": "./assets/app/icon.png",
+    "ios": {
+      "supportsTablet": true,
+      "appleTeamId": "KJ597HLVMB",
+      "bundleIdentifier": "com.ieasybooks.islam200qa",
+      "icon": {
+        "light": "./assets/app/icon.png",
+        "dark": "./assets/app/icon-dark.png",
+        "tinted": "./assets/app/icon-tinted.png"
+      },
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "com.easybooks.islam200qa",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/app/adaptive-foreground.png",
+        "monochromeImage": "./assets/app/adaptive-monochrome.png",
+        "backgroundColor": "#131110"
+      },
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "name": "الإسلام في ٢٠٠ سؤال وجواب"
+    },
+    "plugins": [
+      ["expo-router", { "sitemap": false }],
+      ["expo-video", { "supportsBackgroundPlayback": true, "supportsPictureInPicture": true }],
+      "expo-font",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/app/splash.png",
+          "imageWidth": 64,
+          "resizeMode": "contain",
+          "backgroundColor": "#F4F3F0",
+          "dark": { "image": "./assets/app/splash-dark.png", "backgroundColor": "#131110" }
+        }
+      ],
+      "./plugins/with-release-signing"
+    ]
+  }
+}

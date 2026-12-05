@@ -4,6 +4,9 @@ paths:
   .github/workflows/release-please.yml:
     ignore:
       - 'unexpected key "queue" for "concurrency" section'
+  .github/workflows/release.yml:
+    ignore:
+      - 'unexpected key "queue" for "concurrency" section'
   .github/workflows/web.yml:
     ignore:
       - 'unexpected key "queue" for "concurrency" section'

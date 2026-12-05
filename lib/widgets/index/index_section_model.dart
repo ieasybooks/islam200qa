@@ -1,3 +1,0 @@
-class IndexSectionModel {
-  const IndexSectionModel();
-}

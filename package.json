@@ -3,10 +3,19 @@
   "private": true,
   "packageManager": "bun@1.4.4",
   "scripts": {
-    "release-info": "ieasybooks-release release-info --app .",
-    "store:check": "ieasybooks-release store check --app .",
+    "dev": "bun run content:build && bun run --cwd apps/app dev",
+    "content:build": "bun scripts/build-content.ts",
+    "media:build": "bun scripts/media.ts",
+    "media:serve": "bun scripts/serve-media.ts",
+    "media:upload": "bun scripts/upload-media.ts",
+    "release-info": "ieasybooks-release release-info --app apps/app",
+    "store:check": "ieasybooks-release store check --app apps/app",
     "fastlane:check": "bundle exec fastlane lanes",
     "test": "bun test scripts/",
+    "typecheck": "bun run --cwd apps/app typecheck",
+    "check": "bun run typecheck && bun run test",
+    "store:screenshots": "bun scripts/store-screenshots.ts",
+    "app:icons": "bun scripts/app-icons.ts",
     "web:build": "bun scripts/web-build.ts",
     "web:test": "bun scripts/test-hosting.ts",
     "web:preview": "wrangler dev --local --ip 127.0.0.1 --port 8787 --inspector-port 0",
@@ -17,5 +26,8 @@
     "@ieasybooks/release": "github:ieasybooks/release#c361cc1146ffe9349e3b6e592c5bfa0260499bf6",
     "playwright": "1.65.1",
     "wrangler": "4.158.0"
-  }
+  },
+  "workspaces": [
+    "apps/*"
+  ]
 }

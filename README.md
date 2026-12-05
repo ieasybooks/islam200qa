@@ -15,5 +15,18 @@
 </div>
 
 <div dir="rtl">
-  &nbsp;&nbsp;&nbsp;&nbsp;<a href="https://apps.apple.com/us/app/%D8%A7%D9%84%D8%A5%D8%B3%D9%84%D8%A7%D9%85-%D9%81%D9%8A-%D9%A2%D9%A0%D9%A0-%D8%B3%D8%A4%D8%A7%D9%84-%D9%88%D8%AC%D9%88%D8%A7%D8%A8/id6443937509?itsct=apps_box_badge&amp;itscg=30200"><img width="218" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/ar-ar?size=250x83&amp;releaseDate=1666569600&h=596866d6a8c8a1740b18ff08760b217a" alt="تنزيل من App Store"/></a>
+  &nbsp;&nbsp;&nbsp;&nbsp;<a href="https://apps.apple.com/app/id6843325425"><img width="218" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/ar-ar?size=250x83" alt="تنزيل من App Store"/></a>
 </div>
+
+## Development
+
+One Expo app (`apps/app`) for iOS, Android and the website, with the book's text built in and each lesson's video and audio on `islam200qa-media.ieasybooks.com`.
+
+```sh
+mise install
+mise exec -- bun install
+mise exec -- bun run dev      # the app on port 8091, with the book built first
+mise exec -- bun run check    # the typecheck and tests
+```
+
+The media host only answers the website's own address, so to play lessons from a local web build, serve the encoded media (`media/out`, from `bun run media:build`) with `bun run media:serve` and start the app with `EXPO_PUBLIC_MEDIA_URL=http://<LAN address>:8790`. `bun run media:upload` uploads it (see `scripts/upload-media.ts`). Releases are in [docs/releasing.md](docs/releasing.md) and the website's deploys in [docs/web-deployment.md](docs/web-deployment.md).
