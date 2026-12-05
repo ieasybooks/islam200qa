@@ -7,8 +7,8 @@
 // ("EXP:YTV=<YouTube id>,GDR=<Drive id>"), then a blank line and the page's footnotes. The first
 // page is the book's introduction and the last its conclusion: their text has no question.
 // Questions are numbered 1–223 in the book's order, as the book and the videos number them.
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { cited, noteNumber, plain } from "../apps/app/src/lib/answer";
 import { ar } from "../apps/app/src/lib/ar";
 import { lessonsIn, type Book, type Chapter, type Lesson, type Node } from "../apps/app/src/lib/shape";
@@ -149,7 +149,9 @@ if (import.meta.main) {
     }),
     chapters,
   };
+  // The folder holds only this file, which isn't committed, so a fresh checkout has no folder.
   const out = join(root, "apps/app/src/content/book.json");
+  mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, JSON.stringify(book));
   const total = book.lessons.reduce((s, l) => s + l.dur, 0);
   console.log(`${book.lessons.length} lessons, ${chapters.length} chapters, ${Math.round(total / 60)} min → ${out}`);
