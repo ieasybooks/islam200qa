@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.1.0](https://github.com/ieasybooks/islam200qa/compare/v2.0.0...v2.1.0) (2026-12-05)
+
+
+### Features
+
+* open the site's links in the apps, offer the apps on phones' browsers, and add a sitemap ([#22](https://github.com/ieasybooks/islam200qa/issues/22)) ([f8e005d](https://github.com/ieasybooks/islam200qa/commit/f8e005d87afffcbbe6b895248a8ae80058844294))
+
+
+### Bug Fixes
+
+* stop the iPhone app showing an Expo Head alert on every page ([#24](https://github.com/ieasybooks/islam200qa/issues/24)) ([fcc7eba](https://github.com/ieasybooks/islam200qa/commit/fcc7ebaea223271c5eca97280edfe40aaf863930))
+
 ## [2.0.0](https://github.com/ieasybooks/islam200qa/compare/v1.0.1...v2.0.0) (2026-12-05)
 
 
