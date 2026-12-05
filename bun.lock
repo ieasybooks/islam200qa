@@ -12,7 +12,7 @@
     },
     "apps/app": {
       "name": "@islam200qa/app",
-      "version": "1.0.1",
+      "version": "2.0.0",
       "dependencies": {
         "@expo-google-fonts/amiri-quran": "^0.4.1",
         "@expo-google-fonts/ibm-plex-sans-arabic": "^0.4.2",
