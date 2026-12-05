@@ -39,7 +39,7 @@
       "name": "الإسلام في ٢٠٠ سؤال وجواب"
     },
     "plugins": [
-      ["expo-router", { "sitemap": false }],
+      ["expo-router", { "sitemap": false, "asyncRoutes": false }],
       ["expo-video", { "supportsBackgroundPlayback": true, "supportsPictureInPicture": true }],
       "expo-font",
       "expo-status-bar",
