@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.easybooks.islam200qa",
+      "sha256_cert_fingerprints": [
+        "3A:78:29:61:E2:2C:CA:D1:80:D3:EE:9B:7F:83:9E:B5:50:65:9B:EC:E7:0A:70:AA:B7:6F:23:5B:30:AD:F2:34",
+        "9D:E6:FD:8C:3C:3D:93:57:A5:F4:32:DA:EF:B2:49:2C:E8:46:64:45:BB:B3:77:3F:8A:BA:98:0B:8E:11:7B:4A"
+      ]
+    }
+  }
+]

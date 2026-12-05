@@ -1,9 +1,10 @@
 // Checks of the site in a browser, past starting up (scripts/test-hosting.ts runs them against
-// wrangler dev): moving between pages, the search field, /app, and the previews of shared links.
+// wrangler dev): moving between pages, the search field, /app, the previews of shared links, and
+// the app bar on phones' browsers.
 import { createRequire } from "node:module";
-import type { Browser, BrowserContextOptions, Page } from "playwright";
-import { OG_CARD, SITE } from "../apps/app/src/lib/site.ts";
-import { STORES, type Store } from "../apps/app/src/lib/stores.ts";
+import type { Browser, BrowserContext, BrowserContextOptions, Page } from "playwright";
+import { APP_PATH, OG_CARD, SITE } from "../apps/app/src/lib/site.ts";
+import { APP_STORE_ID, STORES, type Store } from "../apps/app/src/lib/stores.ts";
 import { ADDRESS } from "./store-qr.ts";
 
 const PHONE: BrowserContextOptions = { viewport: { width: 400, height: 860 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 };
@@ -180,5 +181,168 @@ export async function previewProblems(site: string): Promise<string[]> {
   const served = await fetch(`${site}${OG_CARD.path}`);
   await served.arrayBuffer();
   if (!served.ok || served.headers.get("content-type") !== "image/png") problems.push(`${OG_CARD.path}: HTTP ${served.status}, ${served.headers.get("content-type")}`);
+  return problems;
+}
+
+const BAR_UA = {
+  android: DEVICES[2]![1],
+  androidFacebook:
+    "Mozilla/5.0 (Linux; Android 14; SM-S921B Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.135 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/490.0.0.40.109;]",
+  huawei: DEVICES[3]![1],
+  harmonyNext:
+    "Mozilla/5.0 (Phone; OpenHarmony 6.0; Android 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36 ArkWeb/6.0.0.130 Mobile HuaweiBrowser/5.1.12.351",
+  iphoneSafari: DEVICES[0]![1],
+  iphoneChrome:
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/142.0.7444.77 Mobile/15E148 Safari/604.1",
+};
+const LESSON = "/12";
+const intent = (path: string) =>
+  `intent://${path}#Intent;scheme=islam200qa;package=com.easybooks.islam200qa;S.browser_fallback_url=${encodeURIComponent(STORES.googlePlay)};end`;
+
+/** A phone's browser, with the touch points a real one reports, that reaches only the site. */
+async function phone(browser: Browser, site: string, userAgent: string, touchPoints = 5, options: BrowserContextOptions = {}) {
+  const context = await browser.newContext({ userAgent, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, ...options });
+  // A bar that isn't there fails its check at once, not after Playwright's half a minute.
+  context.setDefaultTimeout(5_000);
+  await context.addInitScript((n) => Object.defineProperty(Navigator.prototype, "maxTouchPoints", { get: () => n }), touchPoints);
+  await context.route((url) => !url.href.startsWith(site), (route) => route.abort());
+  return context;
+}
+
+const rootTop = (page: Page) => page.locator("#root").evaluate((e) => Math.round(e.getBoundingClientRect().top));
+const barBox = (page: Page) => page.locator("#app-banner").boundingBox();
+const started = (page: Page) => page.waitForFunction(() => (document.getElementById("root")?.innerText ?? "").trim().length > 40, null, { timeout: 15_000 });
+
+/**
+ * The app bar: a phone's browser gets a bar above the page that opens the app at the page, or its
+ * store (lib/stores appBanner); Safari on iPhones and iPads gets Apple's banner instead, which opens
+ * the app at the page. Computers, HarmonyOS NEXT, an installed web app and /app get neither.
+ */
+export async function appBannerProblems(browser: Browser, site: string): Promise<string[]> {
+  const problems: string[] = [];
+  const bar = (page: Page) => page.locator("#app-banner");
+  const open = (page: Page) => bar(page).getByRole("link");
+
+  /** Runs a check with its own browser, which it closes; a step that fails ends it as a problem. */
+  async function check(what: string, context: BrowserContext, run: (page: Page) => Promise<void>) {
+    try {
+      await run(await context.newPage());
+    } catch (error) {
+      problems.push(`${what}: ${(error as Error).message.split("\n")[0]}`);
+    } finally {
+      await context.close();
+    }
+  }
+
+  // Android: the bar, drawn before the app's scripts run, at the top with the page below it.
+  await check("the app bar on Android", await phone(browser, site, BAR_UA.android), async (page) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const held: (() => Promise<void>)[] = [];
+    let holding = true;
+    await page.route("**/_expo/static/js/**", (route) => (holding ? held.push(() => route.continue()) : route.continue()));
+    await page.goto(`${site}${LESSON}?t=30`, { waitUntil: "commit" });
+    await started(page);
+    const early = { visible: await bar(page).isVisible(), top: await rootTop(page), href: await open(page).getAttribute("href") };
+    if (!early.visible || early.top !== 60) problems.push(`the app bar on Android: before the app's scripts, ${early.visible ? `the page starts at ${early.top}px, not below the bar` : "no bar"}`);
+    if (early.href !== intent("12?t=30")) problems.push(`the app bar on Android: Open goes to ${early.href}, not the app at ${LESSON}?t=30`);
+    holding = false;
+    for (const go of held) await go();
+    await page.waitForLoadState("networkidle");
+    const box = await barBox(page);
+    if (JSON.stringify(box) !== JSON.stringify({ x: 0, y: 0, width: 390, height: 60 })) problems.push(`the app bar on Android: at ${JSON.stringify(box)} once the app runs, not across the top`);
+    if ((await rootTop(page)) !== 60) problems.push("the app bar on Android: the app covers it once it runs");
+    const bottom = await page.locator("#root").evaluate((e) => e.getBoundingClientRect().bottom);
+    if (bottom > 844) problems.push(`the app bar on Android: pushes the page's bottom ${bottom - 844}px off screen`);
+    const name = await bar(page).getAttribute("aria-label");
+    const texts = { name: await bar(page).locator("strong").textContent(), open: await open(page).textContent(), close: await bar(page).locator("button").getAttribute("aria-label") };
+    if (name !== "شاهد الدروس واستمع إليها في التطبيق" || texts.name !== "الإسلام في ٢٠٠ سؤال وجواب" || texts.open !== "فتح" || texts.close !== "إغلاق") {
+      problems.push(`the app bar on Android: says ${JSON.stringify({ label: name, ...texts })}`);
+    }
+    // Its words fit, without ellipses.
+    const cut = await bar(page).locator("strong, span").evaluateAll((es) => es.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
+    if (cut.length) problems.push(`the app bar on Android: cuts ${cut.join(", ")}`);
+    if (!(await bar(page).locator("img").evaluate((img) => (img as HTMLImageElement).naturalWidth > 0))) problems.push("the app bar on Android: the icon didn't load");
+    // Moved on within the site, Open follows, and pauses the page's player.
+    await page.evaluate(() => {
+      const w = window as unknown as { pauses: number };
+      w.pauses = 0;
+      const pause = HTMLMediaElement.prototype.pause;
+      HTMLMediaElement.prototype.pause = function () {
+        w.pauses++;
+        return pause.call(this);
+      };
+      history.pushState(null, "", "/chapters/1");
+      document.querySelector("#app-banner a")!.addEventListener("click", (e) => e.preventDefault());
+    });
+    await open(page).click();
+    if ((await open(page).getAttribute("href")) !== intent("chapters/1")) problems.push("the app bar on Android: Open doesn't follow the reader to another page");
+    if (!(await page.evaluate(() => (window as unknown as { pauses: number }).pauses))) problems.push("the app bar on Android: Open doesn't pause the player");
+    // × hides it for the visit, and the page takes its room back; it's back on the next visit.
+    await page.goto(`${site}${LESSON}`);
+    await page.waitForLoadState("networkidle");
+    await bar(page).getByRole("button", { name: "إغلاق" }).click();
+    if ((await bar(page).isVisible()) || (await rootTop(page)) !== 0) problems.push("the app bar on Android: × doesn't hide it, or the page doesn't move up");
+    await page.locator(`a[href="/13"]:visible`).first().click();
+    await page.waitForURL(/\/13$/);
+    if (await bar(page).isVisible()) problems.push("the app bar on Android: back after × on the next page");
+    await page.reload();
+    if (!(await bar(page).isVisible())) problems.push("the app bar on Android: gone on the next visit after ×");
+    for (const error of errors) problems.push(`the app bar on Android: a script failed: ${error}`);
+  });
+
+  // The night theme, as the phone has it.
+  await check("the app bar at night", await phone(browser, site, BAR_UA.android, 5, { colorScheme: "dark" }), async (page) => {
+    await page.goto(`${site}${LESSON}`);
+    const background = await bar(page).evaluate((e) => getComputedStyle(e).backgroundColor);
+    if (background !== "rgb(29, 26, 23)") problems.push(`the app bar at night: background ${background}, not the night theme's cards`);
+  });
+
+  // Other phones' Open goes to the store page, which opens the app when it's there.
+  for (const [device, userAgent, store, touchPoints] of [
+    ["Chrome on an iPhone", BAR_UA.iphoneChrome, STORES.appStore, 5],
+    ["Facebook's browser on Android", BAR_UA.androidFacebook, STORES.googlePlay, 5],
+    ["Huawei's browser", BAR_UA.huawei, STORES.appGallery, 10],
+  ] as const) {
+    await check(`the app bar on ${device}`, await phone(browser, site, userAgent, touchPoints), async (page) => {
+      await page.goto(`${site}${LESSON}`);
+      const href = await open(page).getAttribute("href");
+      if (!(await bar(page).isVisible()) || href !== store) problems.push(`the app bar on ${device}: Open goes to ${href}, not ${store}`);
+    });
+  }
+
+  // Safari on an iPhone: Apple's banner, at the page and its query, and no bar.
+  await check("Safari's banner", await phone(browser, site, BAR_UA.iphoneSafari), async (page) => {
+    await page.goto(`${site}${LESSON}?t=30`);
+    const content = await page.locator('meta[name="apple-itunes-app"]').getAttribute("content");
+    const want = `app-id=${APP_STORE_ID}, app-argument=${SITE}${LESSON}?t=30`;
+    if (content !== want) problems.push(`Safari's banner: ${content}, not ${want}`);
+    if ((await bar(page).isVisible()) || (await rootTop(page)) !== 0) problems.push("Safari on an iPhone: gets the app bar too");
+  });
+
+  // Computers, HarmonyOS NEXT and an installed web app: no bar, nor its icon.
+  for (const [device, context] of [
+    ["a computer", await browser.newContext(COMPUTER)],
+    ["HarmonyOS NEXT", await phone(browser, site, BAR_UA.harmonyNext, 10)],
+    ["an installed web app", await phone(browser, site, BAR_UA.android)],
+  ] as const) {
+    if (device === "an installed web app") {
+      await context.addInitScript(() => {
+        const real = window.matchMedia.bind(window);
+        window.matchMedia = (q: string) => (q === "(display-mode: standalone)" ? ({ matches: true } as MediaQueryList) : real(q));
+      });
+    }
+    await check(device, context, async (page) => {
+      const icons: string[] = [];
+      page.on("request", (r) => r.url().endsWith("/apple-touch-icon.png") && icons.push(r.url()));
+      await page.goto(`${site}${LESSON}`);
+      await page.waitForLoadState("networkidle");
+      if ((await bar(page).isVisible()) || (await rootTop(page)) !== 0 || icons.length) problems.push(`${device}: gets the app bar`);
+    });
+  }
+
+  // /app has neither: it sends a phone straight to its store.
+  const html = await (await fetch(`${site}${APP_PATH}`)).text();
+  if (html.includes('id="app-banner"') || html.includes("apple-itunes-app")) problems.push("/app: has the app bar or Safari's banner");
   return problems;
 }

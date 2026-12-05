@@ -2,6 +2,7 @@ import { afterAll, describe, expect, it } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { APPLE_APP_LINKS } from "./app-links.ts";
 import { fakeBuild, FILES, H, page, removeFakeBuilds, SCRIPT } from "./fake-site.ts";
 import { MEDIA_URL } from "./hosting.ts";
 import {
@@ -163,11 +164,24 @@ describe("trimFontPreloads", () => {
 });
 
 describe("finish", () => {
-  it("makes the 404 page, plain script names and _headers, and leaves an export ready to deploy", () => {
-    const { root, dist } = fakeBuild({ "404.html": null, _headers: null, [`_expo/static/js/web/[id]-${H}.js`]: "route", "12.html": `${page("/12")}<script src="/_expo/static/js/web/[id]-${H}.js"></script>` });
-    expect(finish(dist)).toBe(`1 scripts renamed to plain names, 0 font preloads of faces pages don't draw with dropped, 404.html, no pages moved, and immutable caching for 4 hashed files`);
+  it("makes the 404 page, the sitemap, Apple's app-links file, plain script names and _headers, and leaves an export ready to deploy", () => {
+    const { root, dist } = fakeBuild({
+      "404.html": null,
+      "sitemap.xml": null,
+      [APPLE_APP_LINKS]: null,
+      _headers: null,
+      [`_expo/static/js/web/[id]-${H}.js`]: "route",
+      "12.html": `${page("/12")}<script src="/_expo/static/js/web/[id]-${H}.js"></script>`,
+    });
+    expect(finish(dist, root)).toBe(
+      `1 scripts renamed to plain names, 0 font preloads of faces pages don't draw with dropped, 404.html, the sitemap, Apple's app-links file, no pages moved, and immutable caching for 4 hashed files`,
+    );
     expect(readFileSync(join(dist, "404.html"), "utf8")).toBe(FILES["+not-found.html"]!);
-    expect(readFileSync(join(dist, "_headers"), "utf8")).toStartWith(EVERY);
+    expect(readFileSync(join(dist, "sitemap.xml"), "utf8")).toBe(FILES["sitemap.xml"]!);
+    expect(JSON.parse(readFileSync(join(dist, APPLE_APP_LINKS), "utf8")).applinks.details[0].appIDs).toEqual(["KJ597HLVMB.com.ieasybooks.islam200qa"]);
+    const headers = readFileSync(join(dist, "_headers"), "utf8");
+    expect(headers).toStartWith(EVERY);
+    expect(headers).toContain(`/${APPLE_APP_LINKS}\n  Content-Type: application/json\n`);
     expect(buildProblems(dist, root)).toEqual([]);
   });
 });
@@ -184,6 +198,29 @@ describe("buildProblems", () => {
       "_redirects: Cloudflare would apply it before serving any file",
       "404.html: missing; Workers would answer an unknown address with an empty 404",
       "/intro: no page in the export",
+    ]);
+  });
+
+  it("refuses a sitemap that isn't the site's pages, a robots.txt that doesn't name it, and a page that says otherwise than the sitemap", () => {
+    const { root, dist } = fakeBuild({
+      "sitemap.xml": FILES["sitemap.xml"]!.replace(/  <url>\n    <loc>[^<]*\/12<\/loc>\n  <\/url>\n/, ""),
+      "robots.txt": "User-agent: *\nAllow: /\n",
+      "saved.html": page("/saved"),
+      "12.html": page("/12").replace("<head>", '<head><meta name="robots" content="noindex"/>'),
+    });
+    expect(buildProblems(dist, root)).toEqual([
+      "robots.txt: doesn't name https://islam200qa.ieasybooks.com/sitemap.xml",
+      "sitemap.xml: not the site's pages; finish the export again",
+      "saved.html: the sitemap leaves it out, but it doesn't ask search engines to (noindex)",
+      "12.html: asks search engines to leave it out (noindex), but the sitemap lists it",
+    ]);
+  });
+
+  it("refuses app-links files that aren't the pages the apps open, or apps/app/public's", () => {
+    const { root, dist } = fakeBuild({ [APPLE_APP_LINKS]: '{"applinks":{"details":[]}}\n', ".well-known/assetlinks.json": null });
+    expect(buildProblems(dist, root)).toEqual([
+      ".well-known/apple-app-site-association: missing, or not the pages the apps open; finish the export again",
+      ".well-known/assetlinks.json: not apps/app/public's",
     ]);
   });
 

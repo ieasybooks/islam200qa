@@ -3,7 +3,9 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
+import { ANDROID_APP_LINKS, APPLE_APP_LINKS, appleAppLinks } from "./app-links.ts";
 import { EVERY_ANSWER, IMMUTABLE, immutablePaths, MEDIA_URL, PAGES, REVALIDATE } from "./hosting.ts";
+import { sitemapXml, UNLISTED } from "./sitemap.ts";
 
 export const SITE = "https://islam200qa.ieasybooks.com";
 export const H = "0123456789abcdef0123456789abcdef";
@@ -32,11 +34,18 @@ export const HEADERS = `/*
 export const BOOK = { lessons: ["intro", "1", "2", "12", "conclusion"].map((id) => ({ id })), chapters: [{ id: 1 }] };
 
 export const page = (title: string) => `<!DOCTYPE html><html><head><script src="/${SCRIPT}" defer></script></head><body>${title}</body></html>`;
+/** A page of the site at its address: the ones the sitemap leaves out ask search engines to as well. */
+const pageAt = (address: string) => (UNLISTED.includes(address) ? page(address).replace("<head>", '<head><meta name="robots" content="noindex"/>') : page(address));
+
+const ADDRESSES = [...PAGES, ...BOOK.lessons.map((l) => `/${l.id}`), "/chapters/1"];
+/** The app's iOS team and bundle, and Android's app-links file (apps/app/app.json, apps/app/public). */
+export const APP_JSON = { expo: { ios: { appleTeamId: "KJ597HLVMB", bundleIdentifier: "com.ieasybooks.islam200qa" } } };
+export const ASSETLINKS = `[{"target":{"package_name":"com.easybooks.islam200qa"}}]\n`;
 
 const pageFile = (address: string) => (address === "/" ? "index.html" : `${address.slice(1)}.html`);
 
 export const FILES: Record<string, string> = {
-  ...Object.fromEntries([...PAGES, ...BOOK.lessons.map((l) => `/${l.id}`), "/chapters/1"].map((a) => [pageFile(a), page(a)])),
+  ...Object.fromEntries(ADDRESSES.map((a) => [pageFile(a), pageAt(a)])),
   "+not-found.html": page("not found"),
   "404.html": page("not found"),
   "[id].html": page("template"),
@@ -46,6 +55,9 @@ export const FILES: Record<string, string> = {
   [SCALED]: "png",
   "favicon.svg": "<svg/>",
   "flutter_service_worker.js": KILL_SWITCH,
+  "sitemap.xml": sitemapXml(ADDRESSES),
+  "robots.txt": "User-agent: *\nAllow: /\n\nSitemap: https://islam200qa.ieasybooks.com/sitemap.xml\n",
+  [ANDROID_APP_LINKS]: ASSETLINKS,
   _headers: HEADERS,
 };
 
@@ -55,8 +67,9 @@ const scratch = join(tmpdir(), `islam200qa-web-${process.pid}`);
 export const removeFakeBuilds = () => rmSync(scratch, { recursive: true, force: true });
 
 /**
- * A repository with the book and the kill switch in apps/app, and an export in apps/app/dist with
- * files (null leaves one out).
+ * A repository with the book, the app's config, the kill switch and Android's app-links file in
+ * apps/app, and an export in apps/app/dist with files (null leaves one out), Apple's app-links file
+ * among them.
  */
 export function fakeBuild(files: Record<string, string | null> = {}): { root: string; dist: string } {
   mkdirSync(scratch, { recursive: true });
@@ -68,7 +81,9 @@ export function fakeBuild(files: Record<string, string | null> = {}): { root: st
   };
   write(join(root, "apps/app/src/content/book.json"), JSON.stringify(BOOK));
   write(join(root, "apps/app/public/flutter_service_worker.js"), KILL_SWITCH);
-  for (const [path, text] of Object.entries({ ...FILES, ...files })) {
+  write(join(root, "apps/app/app.json"), JSON.stringify(APP_JSON));
+  write(join(root, "apps/app/public", ANDROID_APP_LINKS), ASSETLINKS);
+  for (const [path, text] of Object.entries({ ...FILES, [APPLE_APP_LINKS]: appleAppLinks(root), ...files })) {
     if (text !== null) write(join(dist, path), text);
   }
   return { root, dist };
@@ -80,6 +95,9 @@ const TYPES: Record<string, string> = {
   ".ttf": "font/ttf",
   ".png": "image/png",
   ".svg": "image/svg+xml",
+  ".json": "application/json",
+  ".xml": "application/xml",
+  ".txt": "text/plain; charset=utf-8",
 };
 
 export type Answer = { status: number; body?: string; headers?: Record<string, string> };
@@ -111,7 +129,7 @@ export function cloudflare(dist: string, answers: Record<string, Answer | Error>
     return new Response(readFileSync(join(dist, file)), {
       status: served ? 200 : 404,
       headers: {
-        "content-type": TYPES[extname(file)] ?? "application/octet-stream",
+        "content-type": file === APPLE_APP_LINKS ? "application/json" : (TYPES[extname(file)] ?? "application/octet-stream"),
         // _headers' rules match the address, whatever answers it.
         "cache-control": immutable.has(pathname) ? IMMUTABLE : REVALIDATE,
         ...EVERY_ANSWER,

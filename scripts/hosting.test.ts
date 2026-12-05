@@ -75,6 +75,32 @@ describe("hostingProblems", () => {
     );
   });
 
+  it("asks for the sitemap and the app-links files, and takes the zone's robots.txt ahead of the site's", async () => {
+    const { root, dist } = fakeBuild();
+    const robots = readFileSync(join(dist, "robots.txt"), "utf8");
+    const text = { "content-type": "text/plain; charset=utf-8", "cache-control": REVALIDATE, "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "strict-origin-when-cross-origin" };
+    const { fetchFn, asked } = cloudflare(dist, { "/robots.txt": { status: 200, body: `# Content signals\n\n${robots}`, headers: text } });
+    expect(await hostingProblems(SITE, dist, fetchFn, root)).toEqual([]);
+    for (const path of ["/sitemap.xml", "/robots.txt", "/.well-known/apple-app-site-association", "/.well-known/assetlinks.json"]) expect(asked).toContain(`${SITE}${path}`);
+  });
+
+  it("reports Apple's app-links file served as other than JSON, and a robots.txt that isn't the site's", async () => {
+    const { root, dist } = fakeBuild();
+    const headers = { "cache-control": REVALIDATE, "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "strict-origin-when-cross-origin" };
+    const { fetchFn } = cloudflare(dist, {
+      "/.well-known/apple-app-site-association": {
+        status: 200,
+        body: readFileSync(join(dist, ".well-known/apple-app-site-association"), "utf8"),
+        headers: { ...headers, "content-type": "application/octet-stream" },
+      },
+      "/robots.txt": { status: 200, body: "User-agent: *\nDisallow: /\n", headers: { ...headers, "content-type": "text/plain" } },
+    });
+    expect(await hostingProblems(SITE, dist, fetchFn, root)).toEqual([
+      "/.well-known/apple-app-site-association: Content-Type application/octet-stream",
+      "/robots.txt: not this build's",
+    ]);
+  });
+
   it("reports an address that isn't a file answered with a page, as a single-page app's host would", async () => {
     const { root, dist } = fakeBuild();
     const { fetchFn } = cloudflare(dist, { "/no-such-page": { status: 200, body: page("/") } });
