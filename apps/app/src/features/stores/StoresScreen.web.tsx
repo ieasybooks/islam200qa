@@ -3,7 +3,7 @@ import { BackBar, Page } from "../../components/Page";
 import { Mark } from "../../components/svg";
 import { Muted, Txt } from "../../components/ui";
 import { APP_PAGE } from "../../lib/meta";
-import { Title } from "../../lib/nav";
+import { Title } from "../../lib/title";
 import { Only } from "../../lib/responsive";
 import { APP_NAME } from "../../lib/site";
 import { STORES, type Store } from "../../lib/stores";

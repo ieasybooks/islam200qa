@@ -1,6 +1,6 @@
 // What a web page says about itself in its <head>: its title, its description, and the preview a
 // shared link shows (Open Graph). Routes export it as generateMetadata, which writes it into the
-// page rendered ahead of time; lib/nav's Title keeps the title right as the reader moves on.
+// page rendered ahead of time; lib/title's Title keeps the title right as the reader moves on.
 import type { Metadata } from "expo-router/server";
 import { ar, countLessons, length } from "./ar";
 import { answerText, chapter, heading, LECTURER, lesson, QUESTIONS, seconds } from "./book";

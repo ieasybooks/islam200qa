@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { Mark } from "../components/svg";
 import { Muted, Pill, Txt } from "../components/ui";
 import { NOT_FOUND, notFoundMeta } from "../lib/meta";
-import { Title } from "../lib/nav";
+import { Title } from "../lib/title";
 import { lessonPath } from "../lib/site";
 import { font, text, usePalette } from "../lib/theme";
 

@@ -7,10 +7,11 @@ import { Icon } from "../../components/svg";
 import { card, IconButton, Muted, Txt, useTextStart } from "../../components/ui";
 import { ar, countResults } from "../../lib/ar";
 import { badge, crumb } from "../../lib/book";
-import { goBack, Title } from "../../lib/nav";
+import { goBack } from "../../lib/nav";
 import { useLayout } from "../../lib/responsive";
 import { lessonPath, SECTIONS } from "../../lib/site";
 import { font, text, usePalette } from "../../lib/theme";
+import { Title } from "../../lib/title";
 import { search, type Hit } from "./search";
 
 function Marked({ text: value, marks, style }: { text: string; marks: [number, number][]; style?: object }) {
