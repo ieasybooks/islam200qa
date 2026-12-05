@@ -66,7 +66,11 @@ function meta({
 
 export const homeMeta = () => meta({ path: "/" });
 
-export const sectionMeta = (s: Section) => meta({ page: s.title, path: s.path });
+/**
+ * Search, which shows nothing until the reader asks, and saved lessons, downloads and settings,
+ * the reader's own on their device: search engines leave them out, as the sitemap does (scripts/sitemap.ts).
+ */
+export const sectionMeta = (s: Section) => meta({ page: s.title, path: s.path, index: false });
 
 export function lessonMeta(id: string): Metadata {
   const l = lesson(id);

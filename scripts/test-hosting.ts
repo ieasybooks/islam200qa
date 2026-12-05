@@ -4,15 +4,16 @@
 //   bun scripts/test-hosting.ts            (bun run web:test)
 //   bun scripts/test-hosting.ts --online   (let the pages reach the media host too, and list it)
 //
-// 1. Everything scripts/hosting.ts expects: every page and file, and the not-found page for
-//    addresses that aren't files.
+// 1. Everything scripts/hosting.ts expects: every page and file, the sitemap and the app-links
+//    files among them, and the not-found page for addresses that aren't files.
 // 2. Headless Chromium opens /, /privacy and a question, each in a fresh profile, and waits for
 //    the app to start. No script fails, every request to the site succeeds, the fonts load from
 //    it, and the only other host asked is the media host, for a lesson's poster: requests to it
 //    are blocked unless --online.
 // 3. Past starting up (scripts/page-checks.ts): moving between pages draws the next one at once,
 //    the search field runs right to left, /app sends phones on to their stores and shows
-//    computers the badges and a QR code, and each page names the preview a shared link shows.
+//    computers the badges and a QR code, each page names the preview a shared link shows, and
+//    phones' browsers are offered the app: the app bar, or Safari's own banner.
 // 4. A visitor of the Flutter app: a page its service worker controls, with its cache, gets the
 //    site's flutter_service_worker.js as an update, which deletes the cache, unregisters itself
 //    and reloads the page.
@@ -21,7 +22,7 @@ import { createServer, type AddressInfo } from "node:net";
 import { join } from "node:path";
 import { chromium, type Browser } from "playwright";
 import { hostingProblems, MEDIA_URL, ROOT } from "./hosting.ts";
-import { appPageProblems, moveProblems, previewProblems, searchProblems } from "./page-checks.ts";
+import { appBannerProblems, appPageProblems, moveProblems, previewProblems, searchProblems } from "./page-checks.ts";
 
 // The home page, a page of the site's own, and a question with its poster.
 export const PAGES = ["/", "/privacy", "/12"];
@@ -192,12 +193,13 @@ if (import.meta.main) {
         ...(await searchProblems(browser, site)),
         ...(await appPageProblems(browser, site)),
         ...(await previewProblems(site)),
+        ...(await appBannerProblems(browser, site)),
       ];
       if (behaviour.length) {
         failed = true;
         console.error(`The pages don't behave as they should:\n${behaviour.map((p) => `  - ${p}`).join("\n")}`);
       } else {
-        console.log("Moves draw the next page at once, search runs right to left, /app leads to the stores, and links preview with an image.");
+        console.log("Moves draw the next page at once, search runs right to left, /app leads to the stores, links preview with an image, and phones are offered the app.");
       }
       const kill = await killSwitchProblems(browser, site);
       if (kill.length) {

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://islam200qa.ieasybooks.com/sitemap.xml

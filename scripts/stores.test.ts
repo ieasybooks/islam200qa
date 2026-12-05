@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { STORE_OF_DEVICE, STORES, storeRedirect, type Store } from "../apps/app/src/lib/stores.ts";
+import { APP_LINK_OF_DEVICE, APP_STORE_ID, STORE_OF_DEVICE, STORES, smartBannerArgument, storeRedirect, type Store } from "../apps/app/src/lib/stores.ts";
 
 const APP = join(import.meta.dir, "../apps/app");
 const storeOf = new Function(`return (${STORE_OF_DEVICE})`)() as (ua: string, touchPoints: number) => Store | null;
@@ -119,5 +119,53 @@ describe("the stores' addresses", () => {
     expect(STORES.googlePlay).toBe(`https://play.google.com/store/apps/details?id=${expo.android.package}`);
     expect(STORES.appGallery).toBe(`https://appgallery.huawei.com/app/C${store.appGallery.appId}`);
     expect(readFileSync(join(import.meta.dir, "../README.md"), "utf8")).toContain(`href="${STORES.appStore}"`);
+  });
+});
+
+const linkOf = new Function(`return (${APP_LINK_OF_DEVICE})`)() as (ua: string, touchPoints: number, path: string) => string | null;
+const intent = (path: string) =>
+  `intent://${path}#Intent;scheme=islam200qa;package=com.easybooks.islam200qa;S.browser_fallback_url=${encodeURIComponent(STORES.googlePlay)};end`;
+const ua = (name: string) => DEVICES.find(([n]) => n === name)!;
+
+describe("where the app bar's Open goes", () => {
+  test("Android browsers: the app at the same page and its query, through its own address, or Google Play without it", () => {
+    for (const name of ["Chrome on Android, which hides the phone", "Samsung Internet", "Firefox on Android"]) {
+      const [, agent, touchPoints] = ua(name);
+      expect(linkOf(agent, touchPoints, "/12?t=30"), name).toBe(intent("12?t=30"));
+      expect(linkOf(agent, touchPoints, "/"), name).toBe(intent(""));
+    }
+  });
+
+  test("Safari on iPhones and iPads: no bar, as Apple's banner opens the app", () => {
+    for (const name of ["Safari on an iPhone", "Safari on an iPad, which asks for the desktop site"]) {
+      const [, agent, touchPoints] = ua(name);
+      expect(linkOf(agent, touchPoints, "/12"), name).toBeNull();
+    }
+  });
+
+  test("other browsers on iPhones and iPads, apps' browsers on Android, and Huawei phones: the store page, which opens the app when it's there", () => {
+    const facebook =
+      "Mozilla/5.0 (Linux; Android 14; SM-S921B Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.135 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/490.0.0.40.109;]";
+    expect(linkOf(ua("Chrome on an iPad")[1], 5, "/12")).toBe(STORES.appStore);
+    expect(linkOf(ua("Instagram's browser on an iPhone")[1], 5, "/12")).toBe(STORES.appStore);
+    expect(linkOf(facebook, 5, "/12")).toBe(STORES.googlePlay);
+    expect(linkOf(ua("Huawei's browser on a Huawei phone")[1], 10, "/12")).toBe(STORES.appGallery);
+  });
+
+  test("computers and HarmonyOS NEXT: no bar", () => {
+    for (const name of ["Safari on a Mac", "Chrome on Windows", "Firefox on Linux", "HarmonyOS NEXT, which runs no Android apps though it says Android"]) {
+      const [, agent, touchPoints] = ua(name);
+      expect(linkOf(agent, touchPoints, "/12"), name).toBeNull();
+    }
+  });
+});
+
+describe("Safari's banner", () => {
+  test("opens the app at the page the reader is on, with its query", () => {
+    const meta = { content: `app-id=${APP_STORE_ID}`, setAttribute(_: string, value: string) { this.content = value; } };
+    const document = { querySelector: () => meta };
+    new Function("document", "location", smartBannerArgument("https://islam200qa.ieasybooks.com"))(document, { pathname: "/12", search: "?t=30" });
+    expect(APP_STORE_ID).toBe("6843325425");
+    expect(meta.content).toBe("app-id=6843325425, app-argument=https://islam200qa.ieasybooks.com/12?t=30");
   });
 });

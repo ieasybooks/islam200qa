@@ -7,13 +7,17 @@
 //   without a redirect, revalidated on each visit: every lesson, every chapter, and the app's other
 //   pages among them.
 // - Every other file answers at its path, byte for byte, with its type: cached for a year as
-//   immutable when its name carries its content's hash, revalidated otherwise.
+//   immutable when its name carries its content's hash, revalidated otherwise. The sitemap and
+//   the app-links files under /.well-known among them, which Apple and Google fetch without
+//   following a redirect; Apple's is JSON. robots.txt ends with the export's: the live site puts
+//   the zone's own ahead of it.
 // - An address that isn't a file, a missing script or font's included, is a 404 with the
 //   not-found page (404.html), never cached.
 // - Every answer has the headers _headers' /* rule gives it.
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { extname, join } from "node:path";
+import { APPLE_APP_LINKS } from "./app-links.ts";
 
 export const SITE = "https://islam200qa.ieasybooks.com";
 export const ROOT = join(import.meta.dirname, "..");
@@ -47,7 +51,14 @@ const TYPES: Record<string, RegExp> = {
   ".ttf": /^font\/ttf/,
   ".css": /^text\/css/,
   ".txt": /^text\/plain/,
+  ".xml": /^(application|text)\/xml/,
 };
+
+/** A file's type, by its extension; Apple's app-links file has none, and is JSON (scripts/app-links.ts). */
+const typeOf = (file: string) => (file === APPLE_APP_LINKS ? TYPES[".json"] : TYPES[extname(file)]);
+
+// The ieasybooks.com zone puts Cloudflare's own robots.txt, its content signals, ahead of the site's.
+const ROBOTS = "robots.txt";
 
 // The beacon the ieasybooks.com zone's Web Analytics adds to the live site's pages for browsers.
 const BEACON = /<script[^>]*static\.cloudflareinsights\.com[^>]*><\/script>/g;
@@ -146,7 +157,7 @@ const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest(
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 const get = (fetchFn: Fetch, url: string) => fetchFn(url, { redirect: "manual", signal: AbortSignal.timeout(30_000) });
 
-type Want = { status?: number; bytes: Uint8Array; type?: RegExp; cache: string; html?: boolean; what?: string };
+type Want = { status?: number; bytes: Uint8Array; type?: RegExp; cache: string; html?: boolean; what?: string; ending?: boolean };
 
 /** What's wrong with how `site` serves the export: each problem as a line. */
 export async function hostingProblems(site: string, dist = DIST, fetchFn: Fetch = fetch, root = ROOT): Promise<string[]> {
@@ -177,7 +188,8 @@ export async function hostingProblems(site: string, dist = DIST, fetchFn: Fetch 
         if (header(name) !== value) wrong.push(`${name} ${header(name)}`);
       }
       const served = want.html ? Buffer.from(new TextDecoder().decode(bytes).replace(BEACON, "")) : bytes;
-      if (sha256(served) !== sha256(want.bytes)) wrong.push(want.what ?? "not this build's");
+      const ours = want.ending ? Buffer.from(served).subarray(Math.max(0, served.length - want.bytes.length)) : served;
+      if (sha256(ours) !== sha256(want.bytes)) wrong.push(want.what ?? "not this build's");
     }
     if (wrong.length) problems.push(`${path}: ${wrong.join(", ")}`);
   }
@@ -193,7 +205,7 @@ export async function hostingProblems(site: string, dist = DIST, fetchFn: Fetch 
       checks.push(() => check(address, { bytes, type: TYPES[".html"], cache: REVALIDATE, html: true, what: `not ${file}` }));
     } else if (!file.endsWith(".html")) {
       const cache = immutable.has(rulePath(file)) ? IMMUTABLE : REVALIDATE;
-      checks.push(() => check(fileAddress(file), { bytes, type: TYPES[extname(file)], cache }));
+      checks.push(() => check(fileAddress(file), { bytes, type: typeOf(file), cache, ending: file === ROBOTS }));
     }
   }
   // A shared link, and the address the Flutter app's service worker updates itself from.

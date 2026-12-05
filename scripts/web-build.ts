@@ -9,6 +9,9 @@
 // it finishes the export for Workers Static Assets (wrangler.jsonc):
 //
 // - 404.html, the not-found page, which Workers serves with a 404 for any unknown address.
+// - sitemap.xml, the pages search engines may list (scripts/sitemap.ts), which robots.txt names.
+// - .well-known/apple-app-site-association, Apple's file for the app links: the pages the apps
+//   open (scripts/app-links.ts). Android's, assetlinks.json, comes from apps/app/public.
 // - x.html for any x/index.html: Workers serves /x from x.html, but redirects /x to /x/ when the
 //   page is x/index.html. Group copies such as (tabs)/index.html aren't addresses and stay.
 // - Font preloads. Expo preloads every face the app loads, on every page, a megabyte in all. A page
@@ -16,7 +19,7 @@
 // - _headers: every answer gets nosniff, DENY framing and the referrer policy. Files whose names
 //   carry their content's hash (_expo/static, assets) are cached for a year as immutable, each by
 //   its own rule: a rule with * would also mark the 404 page served for a missing one immutable.
-//   Everything else (the pages, the icons, the Flutter app's old service worker) keeps Workers'
+//   Apple's app-links file, which has no extension, is served as JSON. Everything else (the pages, the icons, the Flutter app's old service worker) keeps Workers'
 //   public, max-age=0, must-revalidate, so a deploy shows at once. Since a hashed file is cached
 //   under its name for a year, nothing here may change one: it fails if a step did.
 //
@@ -25,9 +28,11 @@
 // otherwise than the hosting tests expect. See docs/web-deployment.md.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, sep } from "node:path";
-import { appAddresses, buildFiles, DIST, EVERY_ANSWER, IMMUTABLE, immutablePaths, MEDIA_URL, pageAddress, ROOT, rulePath } from "./hosting.ts";
+import { ANDROID_APP_LINKS, APPLE_APP_LINKS, appleAppLinks } from "./app-links.ts";
+import { appAddresses, buildFiles, DIST, EVERY_ANSWER, IMMUTABLE, immutablePaths, MEDIA_URL, pageAddress, ROOT, rulePath, SITE } from "./hosting.ts";
+import { sitemapXml, UNLISTED } from "./sitemap.ts";
 
 // Workers Static Assets' limits.
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
@@ -63,6 +68,7 @@ export function headersFor(dist: string): { text: string; hashed: number } {
   const rules = [
     `/*\n${every.join("\n")}`,
     ...(existsSync(join(dist, "_expo/loaders")) ? ["/_expo/loaders/*\n  Content-Type: application/json; charset=utf-8"] : []),
+    ...(existsSync(join(dist, APPLE_APP_LINKS)) ? [`/${APPLE_APP_LINKS}\n  Content-Type: application/json`] : []),
     ...hashed
       .map(rulePath)
       .sort()
@@ -224,7 +230,7 @@ export function trimPagesFontPreloads(dist: string): number {
 }
 
 /** Finishes an export (see the top of this file); returns what it did, for the log. */
-export function finish(dist: string): string {
+export function finish(dist: string, root = ROOT): string {
   const encoded = encodedAssetAddresses(dist);
   if (encoded.length) {
     throw new Error(
@@ -235,12 +241,15 @@ export function finish(dist: string): string {
   const before = hashedContents(dist);
   const trimmed = trimPagesFontPreloads(dist);
   copyFileSync(join(dist, "+not-found.html"), join(dist, "404.html"));
+  writeFileSync(join(dist, "sitemap.xml"), sitemapXml(appAddresses(root)));
+  mkdirSync(dirname(join(dist, APPLE_APP_LINKS)), { recursive: true });
+  writeFileSync(join(dist, APPLE_APP_LINKS), appleAppLinks(root));
   const moved = pagesWithoutSlash(dist);
   const { text, hashed } = headersFor(dist);
   writeFileSync(join(dist, "_headers"), text);
   const changed = changedHashedFiles(dist, before);
   if (changed.length) throw new Error(`finishing the export changed files cached as immutable under their names: ${changed.join(", ")}`);
-  return `${plain.length} scripts renamed to plain names, ${trimmed} font preloads of faces pages don't draw with dropped, 404.html, ${moved.join(", ") || "no pages moved"}, and immutable caching for ${hashed} hashed files`;
+  return `${plain.length} scripts renamed to plain names, ${trimmed} font preloads of faces pages don't draw with dropped, 404.html, the sitemap, Apple's app-links file, ${moved.join(", ") || "no pages moved"}, and immutable caching for ${hashed} hashed files`;
 }
 
 /** An address on this machine or a private network, such as a LAN media server's. */
@@ -265,6 +274,28 @@ export function buildProblems(dist = DIST, root = ROOT): string[] {
   }
   for (const address of pages) {
     if (address !== "/" && address.endsWith("/")) problems.push(`${address.slice(1)}index.html: Workers would redirect ${address.slice(0, -1)} to ${address}; serve it as ${address.slice(1, -1)}.html`);
+  }
+
+  // Search engines: robots.txt names the sitemap, which lists the pages they may list, and the
+  // others ask them to leave them out.
+  if (!has.has("robots.txt") || !read("robots.txt").includes(`Sitemap: ${SITE}/sitemap.xml`)) problems.push(`robots.txt: doesn't name ${SITE}/sitemap.xml`);
+  if (!has.has("sitemap.xml")) problems.push("sitemap.xml: missing; finish the export first");
+  else if (read("sitemap.xml") !== sitemapXml(appAddresses(root))) problems.push("sitemap.xml: not the site's pages; finish the export again");
+  const pageFiles = new Map(list.map((file) => [pageAddress(file), file] as const));
+  for (const address of appAddresses(root)) {
+    const file = pageFiles.get(address);
+    if (!file) continue;
+    const unlisted = UNLISTED.includes(address);
+    if (/<meta name="robots" content="[^"]*noindex/.test(read(file)) !== unlisted) {
+      problems.push(`${file}: ${unlisted ? "the sitemap leaves it out, but it doesn't ask search engines to (noindex)" : "asks search engines to leave it out (noindex), but the sitemap lists it"}`);
+    }
+  }
+
+  // The app links: Apple's file names the pages the apps open, and Android's is apps/app/public's.
+  if (!has.has(APPLE_APP_LINKS) || read(APPLE_APP_LINKS) !== appleAppLinks(root)) problems.push(`${APPLE_APP_LINKS}: missing, or not the pages the apps open; finish the export again`);
+  const androidLinks = join(root, "apps/app/public", ANDROID_APP_LINKS);
+  if (!has.has(ANDROID_APP_LINKS) || !existsSync(androidLinks) || read(ANDROID_APP_LINKS) !== readFileSync(androidLinks, "utf8")) {
+    problems.push(`${ANDROID_APP_LINKS}: not apps/app/public's`);
   }
 
   // Scripts, and the assets pages and scripts name, by addresses a browser asks for as they are,

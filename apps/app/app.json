@@ -53,7 +53,8 @@
           "dark": { "image": "./assets/app/splash-dark.png", "backgroundColor": "#131110" }
         }
       ],
-      "./plugins/with-release-signing"
+      "./plugins/with-release-signing",
+      "./plugins/with-app-links"
     ]
   }
 }

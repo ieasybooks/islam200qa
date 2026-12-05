@@ -1,5 +1,6 @@
 // What's playing, for every screen: the lesson, the clock, and the next lesson counting down at the
 // end. One player for the app (engine.ts, engine.web.ts); watch or listen is the reader's setting.
+import { Platform } from "react-native";
 import { SEP } from "../../lib/ar";
 import { lesson, nextOf, type Lesson } from "../../lib/book";
 import { localFile } from "../../lib/downloads";
@@ -7,6 +8,7 @@ import { mediaUrl } from "../../lib/media";
 import { APP_NAME } from "../../lib/site";
 import { AUTOPLAY_SECONDS, getSaved, setLast, setMode, setPosition, type Mode } from "../../lib/state";
 import { createStore, useStore } from "../../lib/store";
+import { OPEN_APP_EVENT } from "../../lib/stores";
 import { engine } from "./engine";
 
 type PlayerState = {
@@ -167,4 +169,13 @@ export function switchMode(mode: Mode) {
   const at = engine.time();
   player.set({ loading: true, error: null });
   load(id, at, playing);
+}
+
+// The website's app bar takes the reader to the app at the same lesson: the page stops playing,
+// and won't start the next lesson either.
+if (Platform.OS === "web" && typeof window !== "undefined") {
+  window.addEventListener(OPEN_APP_EVENT, () => {
+    cancelUpNext();
+    engine.pause();
+  });
 }
