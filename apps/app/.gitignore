@@ -1,0 +1,4 @@
+node_modules/
+.expo/
+dist/
+/src/content/book.json

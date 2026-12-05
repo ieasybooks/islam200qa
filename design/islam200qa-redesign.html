@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Islam in 200 Q&amp;A Redesign</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Noto+Kufi+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;700&display=swap">
+<style>
+/* Layout: a design document. Interactive phone frames and one wide browser frame show the app; the reasoning sits beside them.
+   Draft 0.1. The app's own tokens live on .app (day, paper and night); the document's tokens on :root. */
+:root{
+  --bg:#ECE8E3; --surface:#F7F5F1; --line:#D7CFC4; --fg:#221810; --muted:#675A4D; --brand:#5F3913; --gilt:#B4844F;
+  --frame:#140F0B; --frame-edge:#2E241B; --chrome:#E2DDD6; --chrome-ink:#5B4F44; --drop:rgba(34,24,16,.28);
+  --f-ui:"IBM Plex Sans Arabic","Noto Kufi Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-title:"Noto Kufi Arabic","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --f-amiri:"Amiri","Noto Naskh Arabic","Times New Roman",serif;
+  --f-naskh:"Noto Naskh Arabic","Amiri","Times New Roman",serif;
+  --f-quran:"Amiri Quran","Amiri","Noto Naskh Arabic",serif;
+  --t-xs:.8125rem; --t-s:.9375rem; --t-m:1.0625rem; --t-l:1.45rem;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#110D0A; --surface:#1B1510; --line:#352A20; --fg:#EFE6DA; --muted:#A69687; --brand:#DDB98D; --gilt:#C49A6C;
+    --frame:#000000; --frame-edge:#3D3127; --chrome:#211A14; --chrome-ink:#A69687; --drop:rgba(0,0,0,.6); color-scheme:dark }
+}
+:root[data-theme="dark"]{ --bg:#110D0A; --surface:#1B1510; --line:#352A20; --fg:#EFE6DA; --muted:#A69687; --brand:#DDB98D; --gilt:#C49A6C;
+  --frame:#000000; --frame-edge:#3D3127; --chrome:#211A14; --chrome-ink:#A69687; --drop:rgba(0,0,0,.6); color-scheme:dark }
+
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--fg); font-family:var(--f-ui); font-size:var(--t-s); line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px)); padding-block:40px 80px}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:40; background:var(--bg)}
+.wrap{max-width:1140px; margin:0 auto; display:flex; flex-direction:column; gap:96px}
+p{margin:0}
+:focus-visible{outline:2px solid var(--gilt); outline-offset:2px; border-radius:6px}
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation:none !important; transition:none !important} }
+
+/* ---------- the document ---------- */
+.hero{display:grid; gap:22px}
+.brand{display:flex; align-items:center; gap:14px; width:fit-content}
+.brand .mk{width:34px; height:61px}
+.brand .wm b{font:700 2rem/1.2 var(--f-title); color:var(--fg)}
+.brand .wm span{font:500 1rem/1.5 var(--f-title); color:var(--muted)}
+.eyebrow{font-size:var(--t-xs); letter-spacing:.12em; text-transform:uppercase; color:var(--muted)}
+.hero h1{margin:0; font-size:clamp(1.55rem,3.6vw,2.25rem); font-weight:500; line-height:1.3; text-wrap:balance; max-width:30ch}
+.lede{font-size:var(--t-m); line-height:1.65; max-width:66ch; color:var(--muted)}
+.decided{margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px}
+.decided li{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:13px 14px 14px 36px; position:relative; line-height:1.45; min-width:0}
+.decided li::before{content:""; position:absolute; left:15px; top:19px; width:8px; height:8px; background:var(--gilt); transform:rotate(45deg)}
+.decided b{display:block; font-weight:500}
+.decided span{color:var(--muted); font-size:var(--t-xs)}
+
+.controls{position:sticky; top:env(safe-area-inset-top,0px); z-index:30; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 14px;
+  padding:10px 12px; margin-top:-56px; background:color-mix(in srgb,var(--bg) 88%,transparent); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-bottom:1px solid var(--line)}
+.controls .cg{display:flex; align-items:center; gap:8px}
+.controls .cl{font-size:var(--t-xs); color:var(--muted)}
+.seg{display:inline-flex; border:1px solid var(--line); border-radius:999px; padding:3px; gap:2px; background:var(--surface)}
+.seg button{font:inherit; font-size:var(--t-xs); border:0; background:none; color:var(--muted); padding:5px 13px; border-radius:999px; cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--bg); color:var(--fg); box-shadow:inset 0 0 0 1px var(--line)}
+.seg button:disabled{opacity:.4; cursor:default}
+
+section.doc{display:grid; gap:30px; scroll-margin-top:70px}
+.sec-head{display:grid; gap:10px; max-width:70ch}
+.sec-head h2{margin:0; font-size:var(--t-l); font-weight:500; line-height:1.3; display:flex; align-items:baseline; gap:8px 14px; flex-wrap:wrap}
+.sec-head h2::before{content:""; width:9px; height:9px; background:var(--gilt); transform:rotate(45deg) translateY(-3px); flex:none}
+.sec-head h2 .ar{font-family:var(--f-title); font-weight:600; font-size:.85em; color:var(--muted)}
+.sec-head p{color:var(--muted)}
+
+.stage{display:flex; flex-wrap:wrap; gap:44px 48px; justify-content:center; align-items:flex-start}
+.phone-col{display:grid; gap:12px; justify-items:center; flex:0 1 360px; min-width:0}
+.phone-col figcaption{font-size:var(--t-xs); color:var(--muted); text-align:center}
+.notes-col{flex:1 1 300px; max-width:440px; min-width:0; display:grid; gap:18px; align-content:start; padding-top:8px}
+.try{margin:0; padding:0; list-style:none; display:grid; gap:14px}
+.try li{position:relative; padding-inline-start:24px}
+.try li::before{content:""; position:absolute; inset-inline-start:2px; top:.62em; width:7px; height:7px; border:1.5px solid var(--gilt); transform:rotate(45deg)}
+.try b{font-weight:500}
+.try span{color:var(--muted)}
+.try .ar, .ar-i{font-family:var(--f-ui); font-weight:500; color:var(--fg)}
+.fine{font-size:var(--t-xs); color:var(--muted); max-width:80ch}
+.decide{margin:0; padding-inline-start:22px; display:grid; gap:12px; max-width:70ch}
+.decide li{padding-inline-start:4px}
+.decide li::marker{color:var(--gilt); font-weight:600}
+.decide b{font-weight:500}
+.decide span{color:var(--muted)}
+
+/* identity boards */
+.board{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px}
+.tile{border-radius:18px; border:1px solid var(--line); overflow:hidden; display:grid; grid-template-rows:1fr auto; min-height:300px; min-width:0; background:var(--surface)}
+.tile .show{display:grid; place-items:center; padding:26px 18px; position:relative}
+.tile .cap{padding:12px 16px 14px; border-top:1px solid var(--line); font-size:var(--t-xs); color:var(--muted); background:var(--surface)}
+.tile .cap b{display:block; color:var(--fg); font-weight:500; font-size:var(--t-s)}
+.show.on-paper{background:var(--page)}
+.mark-xl{width:110px; height:197px}
+.icons{display:flex; gap:18px; align-items:flex-end; flex-wrap:wrap; justify-content:center}
+.icons figure{margin:0; display:grid; gap:8px; justify-items:center; font-size:var(--t-xs); color:var(--muted)}
+.icon{width:78px; aspect-ratio:1; border-radius:22%; display:grid; place-items:center; box-shadow:0 0 0 1px var(--line), 0 10px 22px -12px var(--drop)}
+.icon .mk{width:30px; height:54px}
+.icon.today{background:#FFFFFF}
+.icon.prop{background:var(--bind)}
+.icon.dark{background:#0C0907}
+.dia-demo{display:grid; gap:16px; width:100%; max-width:280px}
+.dia-demo > div{display:flex; align-items:center; gap:12px; font-size:var(--t-xs); color:var(--ink2); min-width:0}
+.dia-demo .lbl{margin-inline-start:auto; text-align:end; direction:ltr; font-family:var(--f-ui)}
+
+.themes-row{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px}
+.tcard{margin:0; border-radius:18px; overflow:hidden; border:1px solid var(--line); display:grid; min-width:0}
+.tc-page{background:var(--page); color:var(--ink); padding:20px 20px 22px; display:grid; gap:10px; direction:rtl; text-align:right}
+.tc-title{margin:0; font:600 17px/1.6 var(--f-title)}
+.tc-page p{font-family:var(--f-text); font-size:calc(18px * var(--text-k)); line-height:var(--lh)}
+.tc-page .q{font-weight:700}
+.tc-page .mkr{font:700 15px var(--f-title); color:var(--gilt-ink); margin-inline-end:6px}
+.tcard figcaption{background:var(--surface); padding:12px 14px 14px; display:grid; gap:10px; color:var(--fg); border-top:1px solid var(--line); font-family:var(--f-ui)}
+.tcard figcaption b{font-weight:500}
+.chips{display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:6px 10px}
+.chip-c{display:flex; align-items:center; gap:7px; font-size:12px; color:var(--muted); min-width:0}
+.chip-c i{width:16px; height:16px; border-radius:50%; flex:none; box-shadow:inset 0 0 0 1px rgba(127,110,95,.35)}
+.chip-c code{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11px; color:var(--fg)}
+
+.spec{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,300px); gap:28px; align-items:start}
+@media (max-width:820px){ .spec{grid-template-columns:1fr} }
+.spec-page{border-radius:18px; border:1px solid var(--line); background:var(--page); color:var(--ink); padding:28px 30px 30px; direction:rtl; text-align:right; min-width:0}
+.roles{margin:0; padding:0; list-style:none; display:grid; gap:12px}
+.roles li{display:grid; gap:2px; padding-inline-start:16px; border-inline-start:2px solid var(--line)}
+.roles b{font-weight:500}
+.roles span{color:var(--muted); font-size:var(--t-xs)}
+
+/* the wide frame */
+.wide-host{width:100%; position:relative; overflow:hidden; border-radius:14px; box-shadow:0 0 0 1px var(--line), 0 30px 60px -36px var(--drop)}
+.wide-stage{width:1180px; height:740px; transform-origin:0 0; display:flex; flex-direction:column; background:var(--chrome)}
+.browser{height:44px; flex:none; display:flex; align-items:center; gap:14px; padding:0 16px; direction:ltr; background:var(--chrome); color:var(--chrome-ink); font-size:12.5px}
+.browser .dots{display:flex; gap:7px}
+.browser .dots i{width:11px; height:11px; border-radius:50%; background:var(--line)}
+.browser .addr{flex:0 1 460px; margin:0 auto; height:28px; border-radius:8px; background:var(--surface); display:flex; align-items:center; justify-content:center; gap:6px; color:var(--fg)}
+.browser .addr span{color:var(--chrome-ink)}
+
+/* ---------- the app: tokens ---------- */
+.app{
+  --page:#FCFBF8; --raise:#FFFFFF; --sunk:#F2EEE8; --ink:#26190F; --ink2:#6C5B4C; --rule:#E8E0D5;
+  --brand:#5F3913; --on-brand:#FCF7F0; --gilt:#C49A6C; --gilt-ink:#8A5C2E; --quran:#7A4519; --tint:rgba(196,154,108,.2);
+  --scrim:rgba(20,12,6,.38); --shadow:0 1px 2px rgba(46,29,17,.08),0 10px 26px rgba(46,29,17,.10);
+  --bind:#2E1D11; --bind2:#3E2817; --bind-ink:#F3E7D6; --bind-mute:#C8B49C; --bind-gilt:#D2AE80;
+  --f-text:var(--f-amiri); --text-k:1.08; --lh:2.05; --rs:19px;
+  color:var(--ink); font-family:var(--f-ui);
+}
+.app.t-sepia{ --page:#F4EBDC; --raise:#FAF4E9; --sunk:#EADFCB; --ink:#35261A; --ink2:#735E49; --rule:#E0D1BA; --tint:rgba(184,140,90,.22) }
+.app.t-night{ --page:#15100C; --raise:#1F1813; --sunk:#0F0B08; --ink:#ECE2D5; --ink2:#A89888; --rule:#2E251D;
+  --brand:#E2BF94; --on-brand:#1A120B; --gilt:#C49A6C; --gilt-ink:#D9B489; --quran:#E5BF90; --tint:rgba(196,154,108,.16);
+  --scrim:rgba(0,0,0,.55); --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 26px rgba(0,0,0,.4);
+  --bind:#2A1C11; --bind2:#3A2818; --bind-ink:#EDE2D3; --bind-mute:#B09C86; --bind-gilt:#CDA676 }
+.app.face-naskh{ --f-text:var(--f-naskh); --text-k:1; --lh:1.95 }
+.app.sz-1{--rs:16px} .app.sz-2{--rs:17.5px} .app.sz-3{--rs:19px} .app.sz-4{--rs:21px} .app.sz-5{--rs:23.5px}
+
+/* the mark */
+.mk{display:block; color:var(--brand); --mk-fill:var(--gilt); --mk-edge:var(--brand); flex:none}
+.on-bind .mk, .mk.on-bind{color:var(--bind-gilt); --mk-fill:color-mix(in srgb,var(--bind-gilt) 42%,var(--bind)); --mk-edge:var(--bind-gilt)}
+.icon.dark .mk{--mk-fill:color-mix(in srgb,var(--bind-gilt) 38%,#0C0907)}
+
+/* ornament */
+.dm{display:inline-block; width:7px; height:7px; transform:rotate(45deg); border:1.5px solid var(--gilt); flex:none; vertical-align:middle}
+.dm.on{background:var(--gilt)}
+.dm.ring{background:var(--page); box-shadow:0 0 0 2.5px var(--page),0 0 0 4px var(--gilt-ink); border-color:var(--gilt-ink)}
+.dm.sep{width:5px; height:5px; border:0; background:var(--gilt); margin:0 6px; opacity:.9}
+.medal{width:34px; height:34px; display:inline-grid; place-items:center; position:relative; flex:none}
+.medal::before{content:""; position:absolute; inset:5px; border:1.5px solid var(--gilt); transform:rotate(45deg); border-radius:3px; background:var(--page)}
+.medal span{position:relative; font:600 12.5px/1 var(--f-ui); color:var(--gilt-ink); font-variant-numeric:tabular-nums}
+.medal.lg{width:44px; height:44px} .medal.lg span{font-size:15px}
+.medal.sm{width:28px; height:28px} .medal.sm span{font-size:11px}
+.medal.on-bind::before{background:transparent; border-color:var(--bind-gilt)} .medal.on-bind span{color:var(--bind-gilt)}
+
+/* ---------- the app: phone frame ---------- */
+.phone{width:min(360px,100%); height:760px; padding:9px; border-radius:52px; background:var(--frame); box-shadow:0 0 0 1px var(--frame-edge), 0 34px 60px -34px var(--drop); flex:none}
+.screen{height:100%; border-radius:43px; overflow:hidden; position:relative; display:flex; flex-direction:column; background:var(--page); direction:rtl; text-align:right; isolation:isolate; transition:background-color .3s}
+:where(.screen, .wide, .spec-page) button{font:inherit; color:inherit; background:none; border:0; padding:0; margin:0; cursor:pointer; text-align:inherit}
+:where(.screen, .wide) button:disabled{cursor:default; opacity:.35}
+.ic{width:22px; height:22px; flex:none; display:block}
+.app .dir{transform:scaleX(-1)}
+.sb{height:44px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:6px 30px 0; font:600 14px var(--f-ui); color:var(--ink); background:var(--page)}
+.sb.on-bind{background:var(--bind); color:var(--bind-ink)}
+.sbi{display:flex; gap:5px; align-items:center; direction:ltr}
+.sbi .ic{width:17px; height:12px} .sbi .bat{width:25px; height:12px}
+.hb{height:26px; flex:none; display:grid; place-items:center; background:var(--page)}
+.hb i{width:118px; height:4.5px; border-radius:3px; background:var(--ink); opacity:.8}
+.hb.on-bind{background:var(--bind)} .hb.on-bind i{background:var(--bind-ink)}
+.scroll{flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; position:relative}
+.scroll::-webkit-scrollbar{display:none}
+
+/* tabs */
+.tabs{flex:none; display:grid; grid-template-columns:repeat(4,1fr); padding:7px 6px 0; background:var(--raise); border-top:1px solid var(--rule)}
+.tab{display:grid; justify-items:center; gap:3px; padding:4px 0 2px; font-size:10.5px !important; color:var(--ink2) !important}
+.tab .ic{width:23px; height:23px}
+.tab.on{color:var(--brand) !important; font-weight:600 !important}
+.screen:has(.tabs) .hb{background:var(--raise)}
+
+/* the cover */
+.cover{position:relative; background:var(--bind); color:var(--bind-ink); padding:20px 26px 70px; text-align:center; display:grid; justify-items:center; gap:10px}
+.fr{position:absolute; inset:8px 12px 16px; border:1px solid color-mix(in srgb,var(--bind-gilt) 52%,transparent); border-radius:3px; pointer-events:none}
+.fr::after{content:""; position:absolute; inset:4px; border:1px solid color-mix(in srgb,var(--bind-gilt) 26%,transparent); border-radius:2px}
+.fr i{position:absolute; width:7px; height:7px; background:var(--bind-gilt); transform:rotate(45deg)}
+.fr i:nth-child(1){top:-4px; right:-4px} .fr i:nth-child(2){top:-4px; left:-4px} .fr i:nth-child(3){bottom:-4px; right:-4px} .fr i:nth-child(4){bottom:-4px; left:-4px}
+.cover .mk{width:40px; height:72px; margin-top:8px}
+.wm{display:grid; justify-items:center; line-height:1.2}
+.wm b{font:700 29px/1.35 var(--f-title)}
+.wm span{font:500 14px/1.6 var(--f-title); color:var(--bind-mute)}
+.cover .by{font:400 11px/1.85 var(--f-ui); color:var(--bind-mute); max-width:30ch}
+
+.cont{margin:-48px 14px 0; position:relative; background:var(--raise); border-radius:18px; box-shadow:var(--shadow); padding:13px 14px 14px; display:grid; gap:9px}
+.cont-h{display:flex; justify-content:space-between; font-size:11.5px; color:var(--ink2)}
+.cont-row{display:flex; align-items:center; gap:10px; width:100%}
+.cont-row .ct{flex:1; min-width:0; font:600 14.5px/1.55 var(--f-title); color:var(--ink)}
+.cont-row .ic{color:var(--ink2); width:18px; height:18px}
+.meter{height:3px; border-radius:2px; background:var(--sunk); overflow:hidden; display:flex}
+.meter i{display:block; height:100%; background:var(--gilt); border-radius:2px}
+
+.sfield{display:flex; align-items:center; gap:9px; height:44px; margin:14px 14px 4px; padding:0 13px; border-radius:13px; background:var(--sunk); color:var(--ink2); font-size:14px}
+.sfield .ic{width:19px; height:19px}
+.sfield input{flex:1; min-width:0; border:0; background:none; font:inherit; font-size:15px; color:var(--ink); outline:none; direction:rtl}
+.sfield input::placeholder{color:var(--ink2)}
+.sfield input::-webkit-search-cancel-button{display:none}
+.sfield kbd{margin-inline-start:auto; font:500 11px var(--f-ui); border:1px solid var(--rule); border-radius:5px; padding:1px 6px; color:var(--ink2)}
+.as-btn{width:calc(100% - 28px)}
+
+/* contents */
+.toc-h{display:flex; justify-content:space-between; align-items:center; gap:8px; padding:16px 18px 6px; font-size:11.5px; color:var(--ink2)}
+.toc-h > span:first-child{font:600 13px var(--f-title); color:var(--ink)}
+.legend{display:flex; align-items:center; gap:5px; white-space:nowrap}
+.legend .dm{margin-inline-start:6px; width:6px; height:6px}
+.legend .dm.ring{box-shadow:0 0 0 2px var(--page),0 0 0 3.2px var(--gilt-ink)}
+.toc{padding-bottom:18px}
+.grp{display:grid; grid-template-columns:1fr auto 18px; align-items:center; column-gap:8px; width:100%; padding:13px 18px 12px; position:relative}
+.grp .gt{font:600 14px/1.6 var(--f-title); color:var(--ink); min-width:0}
+.grp .gm{font:400 11px var(--f-ui); color:var(--ink2); font-variant-numeric:tabular-nums; white-space:nowrap}
+.grp .ic{width:16px; height:16px; color:var(--ink2); transition:transform .2s}
+.grp[aria-expanded="true"] .ic{transform:rotate(180deg)}
+.grp .gbar{grid-column:1 / -1; margin-top:7px; height:2px; background:var(--rule); border-radius:1px; display:flex; overflow:hidden}
+.grp .gbar i{display:block; height:100%; background:var(--gilt)}
+.g.d0{border-bottom:1px solid var(--rule)}
+.g.d0 > .grp .gt{font-size:14.5px}
+.g.dn > .grp{padding-block:10px 9px}
+.g.dn > .grp .gt{font-weight:500; font-size:13.5px}
+.kids{margin-inline-start:22px; border-inline-start:1px solid var(--rule); padding-bottom:6px}
+.row{display:grid; grid-template-columns:28px 1fr 12px; align-items:center; column-gap:8px; width:100%; padding:9px 18px 9px 16px; font:400 13.5px/1.6 var(--f-ui); color:var(--ink)}
+.row .n{font:500 11.5px var(--f-ui); color:var(--ink2); font-variant-numeric:tabular-nums}
+.row.cur{background:var(--tint)}
+.row.cur .n{color:var(--gilt-ink); font-weight:600}
+.toc > .row{border-bottom:1px solid var(--rule); padding-block:12px}
+
+/* reader */
+.top{flex:none; display:flex; align-items:center; gap:2px; padding:2px 8px 4px; background:var(--page)}
+.back{display:flex; align-items:center; gap:1px; padding:8px 4px; font:500 14px var(--f-ui) !important; color:var(--brand) !important}
+.back .ic{width:20px; height:20px}
+.ctr{flex:1; text-align:center; font:500 12px var(--f-ui); color:var(--ink2); font-variant-numeric:tabular-nums}
+.ibtn{width:38px; height:38px; display:grid !important; place-items:center; border-radius:11px; color:var(--ink)}
+.ibtn.on{color:var(--gilt-ink)}
+.aa{font:600 18px/1 var(--f-ui); display:flex; align-items:baseline; gap:1px}
+.aa small{font-size:12px}
+.prog{flex:none; height:2px; background:var(--rule); display:flex}
+.prog i{display:block; height:100%; background:var(--gilt)}
+.page{padding:18px 20px 30px; display:grid; gap:16px}
+.crumb{font:400 11.5px/1.7 var(--f-ui); color:var(--ink2)}
+.shd{display:flex; align-items:flex-start; gap:10px}
+.shd h1{margin:0; flex:1; min-width:0; font:600 19px/1.65 var(--f-title); color:var(--ink); text-wrap:balance; padding-top:4px}
+.exp{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.btn{display:inline-flex !important; align-items:center; gap:7px; height:38px; padding:0 14px !important; border-radius:999px; font:500 13px var(--f-ui) !important; white-space:nowrap}
+.btn .ic{width:17px; height:17px}
+.btn.fill{background:var(--brand) !important; color:var(--on-brand) !important}
+.btn.line{box-shadow:inset 0 0 0 1px var(--rule); color:var(--ink) !important}
+.btn.line.on{box-shadow:inset 0 0 0 1.5px var(--gilt)}
+.btn .dur{font-size:11.5px; opacity:.75; font-variant-numeric:tabular-nums}
+.poster{aspect-ratio:16/9; max-width:100%; border-radius:14px; background:var(--bind); color:var(--bind-ink); position:relative; overflow:hidden; display:grid; place-items:center; align-content:center; gap:4px; text-align:center; padding:14px; animation:fade .25s}
+.poster .pmk{position:absolute; width:120px; height:215px; inset-inline-end:-22px; top:-30px; opacity:.16}
+.pplay{width:52px; height:52px; border-radius:50%; background:var(--bind-gilt) !important; color:var(--bind) !important; display:grid !important; place-items:center; position:relative; margin-bottom:6px}
+.pplay .ic{width:22px; height:22px}
+.poster .pt{font:600 13px var(--f-title); position:relative}
+.poster .ps{font:400 11px var(--f-ui); color:var(--bind-mute); position:relative}
+.poster.loaded{gap:10px}
+.poster a{color:var(--bind-gilt); font:500 12.5px var(--f-ui); display:inline-flex; align-items:center; gap:6px}
+.poster a .ic{width:15px; height:15px}
+.qa{display:grid; gap:12px}
+.blk{display:grid; grid-template-columns:20px minmax(0,1fr); column-gap:8px}
+.blk.p{grid-template-columns:minmax(0,1fr)}
+.blk .mkr{font:700 15px/1 var(--f-title); color:var(--gilt-ink); padding-top:calc(var(--rs) * var(--text-k) * var(--lh) / 2 - 9px)}
+.bt{display:grid; gap:8px}
+.bt p, .spec-page .bt p{font-family:var(--f-text); font-size:calc(var(--rs) * var(--text-k)); line-height:var(--lh); text-align:justify; color:var(--ink)}
+.blk.q .bt p{font-weight:700; text-align:start}
+.qr{font-family:var(--f-quran); color:var(--quran); line-height:1}
+.ref{font:400 .62em/1 var(--f-ui); color:var(--ink2); white-space:nowrap; padding-inline:2px}
+.gq{color:var(--gilt-ink)}
+.fn{display:inline-grid !important; place-items:center; min-width:19px; height:19px; padding:0 4px !important; margin-inline:2px !important; border-radius:6px; background:var(--tint) !important; color:var(--gilt-ink) !important; font:600 11px/1 var(--f-ui) !important; vertical-align:.55em; text-align:center !important}
+.fn.on{background:var(--gilt) !important; color:var(--on-brand) !important}
+.notes{display:grid; gap:9px; margin-top:8px}
+.notes::before{content:""; width:90px; height:1px; background:var(--ink2); opacity:.55; margin-bottom:4px}
+.note{display:grid; grid-template-columns:auto minmax(0,1fr); gap:7px; font-family:var(--f-text); font-size:calc(var(--rs) * var(--text-k) * .8); line-height:1.85; color:var(--ink2); border-radius:8px; transition:background-color .3s}
+.note b{font:600 11px var(--f-ui); color:var(--gilt-ink); padding-top:.5em}
+.note.hl{background:var(--tint); box-shadow:0 0 0 6px var(--tint)}
+.pn{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; padding-top:18px; border-top:1px solid var(--rule)}
+.pnb{display:grid !important; gap:3px; align-content:start; padding:11px 12px 12px !important; border-radius:14px; background:var(--sunk) !important; min-width:0}
+.pnb.nx{text-align:left !important}
+.pnb .lbl{display:flex; align-items:center; gap:3px; font-size:11.5px; color:var(--ink2)}
+.pnb.nx .lbl{justify-content:flex-end}
+.pnb .lbl .ic{width:14px; height:14px}
+.pnb .t{font:500 12.5px/1.55 var(--f-ui); color:var(--ink); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+
+/* mini player */
+.mini{flex:none; position:relative; margin:0 10px 8px; background:var(--bind); color:var(--bind-ink); border-radius:16px; display:flex; align-items:center; gap:8px; padding:7px 8px 9px 9px; overflow:hidden; box-shadow:var(--shadow); animation:up .3s ease-out}
+.mini-main{flex:1; min-width:0; display:flex !important; align-items:center; gap:9px}
+.mini .mt{display:grid; min-width:0}
+.mini .t1{font:500 12.5px/1.5 var(--f-ui); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.mini .t2{font:400 10.5px/1.5 var(--f-ui); color:var(--bind-mute); font-variant-numeric:tabular-nums}
+.pp{width:38px; height:38px; border-radius:50%; background:var(--bind-gilt) !important; color:var(--bind) !important; display:grid !important; place-items:center; flex:none}
+.pp .ic{width:18px; height:18px}
+.mbar{position:absolute; inset:auto 12px 3px; height:2px; border-radius:1px; background:color-mix(in srgb,var(--bind-ink) 16%,transparent); display:flex}
+.mbar i{display:block; height:100%; background:var(--bind-gilt); border-radius:1px}
+
+/* sheets and toasts */
+.scrim{position:absolute; inset:0; z-index:20; background:var(--scrim); animation:fade .2s}
+.sheet{position:absolute; inset:auto 0 0 0; z-index:21; background:var(--raise); border-radius:24px 24px 0 0; padding:10px 20px 34px; box-shadow:var(--shadow); animation:up .26s ease-out; display:grid; gap:14px; max-height:80%; overflow:auto}
+.grab{width:38px; height:5px; border-radius:3px; background:var(--rule); justify-self:center}
+.sh-h{display:flex; align-items:center; gap:8px}
+.sh-h h3{margin:0; font:600 15px var(--f-title)}
+.sh-h .ibtn{margin-inline-start:auto; width:32px; height:32px; background:var(--sunk) !important}
+.sh-h .ibtn .ic{width:16px; height:16px}
+.sh-note{font-family:var(--f-text); font-size:calc(var(--rs) * var(--text-k) * .9); line-height:1.95; color:var(--ink)}
+.aa-g{display:grid; gap:8px}
+.aa-g h4{margin:0; font:500 12px var(--f-ui); color:var(--ink2)}
+.themes{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+.thm{display:grid !important; justify-items:center; gap:6px; padding:10px 6px 9px !important; border-radius:14px; box-shadow:inset 0 0 0 1px var(--rule); font-size:12.5px !important}
+.thm[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--gilt)}
+.thm .swt{width:40px; height:40px; border-radius:50%; display:grid; place-items:center; background:var(--page); color:var(--ink); font:700 18px/1 var(--f-amiri); box-shadow:inset 0 0 0 1px var(--rule)}
+.size{display:flex; align-items:center; gap:10px; padding:6px 8px; border-radius:14px; box-shadow:inset 0 0 0 1px var(--rule)}
+.size button{width:40px; height:36px; display:grid !important; place-items:center; font-family:var(--f-ui) !important; color:var(--ink) !important}
+.size .dots{flex:1; display:flex; justify-content:space-between; align-items:center; padding:0 6px}
+.size .dots i{width:8px; height:8px; border-radius:50%; background:var(--rule)}
+.size .dots i.on{background:var(--gilt)}
+.faces{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.faces button{display:grid !important; gap:2px; padding:9px 12px 10px !important; border-radius:14px; box-shadow:inset 0 0 0 1px var(--rule); font-size:17px !important; line-height:1.6 !important; text-align:center !important}
+.faces button small{font-size:13px; color:var(--ink2)}
+.faces button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--gilt)}
+.toast{position:absolute; z-index:30; inset:auto 16px 92px; margin:auto; width:fit-content; max-width:calc(100% - 32px); padding:9px 15px; border-radius:12px; background:var(--ink); color:var(--page); font:500 12.5px/1.6 var(--f-ui); text-align:center; box-shadow:var(--shadow); animation:up .2s ease-out}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(14px); opacity:0}}
+
+/* search */
+.stop{flex:none; display:flex; align-items:center; gap:4px; padding:4px 0 8px}
+.stop .sfield{flex:1; margin:0 14px 0 0; height:40px}
+.cancel{padding:8px 14px 8px 12px !important; font-size:14px !important; color:var(--brand) !important}
+.results{padding:2px 0 18px}
+.rs-h{display:flex; align-items:center; gap:8px; padding:14px 18px 6px; font:600 12px var(--f-title); color:var(--ink2)}
+.rs-h span{font:500 11px var(--f-ui); background:var(--sunk); border-radius:8px; padding:1px 7px}
+.rrow{display:grid !important; grid-template-columns:30px minmax(0,1fr); column-gap:8px; width:100%; padding:10px 18px !important; border-bottom:1px solid var(--rule); font:400 13.5px/1.65 var(--f-ui); color:var(--ink)}
+.rrow .n{font:500 11.5px/2 var(--f-ui); color:var(--ink2); font-variant-numeric:tabular-nums}
+.rrow .rt{display:grid; gap:1px; min-width:0}
+.rrow small{font-size:11px; color:var(--ink2)}
+mark{background:var(--tint); color:inherit; border-radius:3px; box-shadow:0 0 0 2px var(--tint)}
+.hint{padding:22px 20px; display:grid; gap:14px; font-size:13px; line-height:1.8; color:var(--ink2)}
+.chipset{display:flex; flex-wrap:wrap; gap:8px}
+.chip{padding:6px 13px !important; border-radius:999px; box-shadow:inset 0 0 0 1px var(--rule); font-size:13px !important; color:var(--ink) !important}
+
+/* player */
+.pl{flex:1; min-height:0; background:var(--bind); color:var(--bind-ink); display:flex; flex-direction:column; gap:16px; padding:2px 22px 12px; overflow:auto; scrollbar-width:none}
+.pl-top{display:flex; align-items:center; justify-content:space-between; font:500 12px var(--f-ui); color:var(--bind-mute)}
+.pl-top .ibtn{color:var(--bind-ink)}
+.artw{position:relative; aspect-ratio:1; max-width:100%; width:100%; border-radius:18px; background:var(--bind2); display:grid; place-items:center; align-content:center; gap:14px; overflow:hidden; box-shadow:0 20px 40px -20px rgba(0,0,0,.6)}
+.artw .fr{inset:12px}
+.artw .mk{width:58px; height:104px}
+.artw .aw{font:600 12px var(--f-title); color:var(--bind-mute)}
+.pl-meta h2{margin:0; font:600 16px/1.6 var(--f-title)}
+.pl-meta p{font:400 12px var(--f-ui); color:var(--bind-mute)}
+.scrub{display:grid; gap:6px}
+.track{position:relative; height:4px; border-radius:2px; background:color-mix(in srgb,var(--bind-ink) 18%,transparent); display:flex}
+.track i{display:block; height:100%; border-radius:2px; background:var(--bind-gilt)}
+.track b{position:absolute; top:50%; width:13px; height:13px; margin-inline-start:-6.5px; margin-top:-6.5px; border-radius:50%; background:var(--bind-ink)}
+.times{display:flex; justify-content:space-between; font:500 11px var(--f-ui); color:var(--bind-mute); font-variant-numeric:tabular-nums}
+.ctl{display:flex; align-items:center; justify-content:space-between; padding:0 4px}
+.ctl button{width:44px; height:44px; display:grid !important; place-items:center; position:relative; color:var(--bind-ink) !important}
+.ctl .ic{width:26px; height:26px}
+.ctl .big{width:64px; height:64px; border-radius:50%; background:var(--bind-gilt) !important; color:var(--bind) !important}
+.ctl .big .ic{width:28px; height:28px}
+.skip span{position:absolute; font:600 8.5px/1 var(--f-ui); top:50%; left:50%; transform:translate(-50%,-38%)}
+.speed{display:flex; align-items:center; gap:6px; font:400 12px var(--f-ui); color:var(--bind-mute)}
+.speed span{margin-inline-end:auto}
+.speed button{padding:4px 10px !important; border-radius:999px; font:500 12px var(--f-ui) !important; color:var(--bind-ink) !important; box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bind-ink) 20%,transparent)}
+.speed button[aria-pressed="true"]{background:var(--bind-gilt) !important; color:var(--bind) !important; box-shadow:none}
+.pl-rows{display:grid; border-top:1px solid color-mix(in srgb,var(--bind-ink) 14%,transparent)}
+.plr{display:flex !important; align-items:center; justify-content:space-between; gap:10px; padding:12px 0 !important; border-bottom:1px solid color-mix(in srgb,var(--bind-ink) 14%,transparent); font:400 13px var(--f-ui) !important}
+.plr > span:first-child{display:flex; align-items:center; gap:9px}
+.plr .ic{width:18px; height:18px; color:var(--bind-gilt)}
+.plr .sz{font-size:11.5px; color:var(--bind-mute)}
+.sw{width:38px; height:22px; border-radius:11px; background:color-mix(in srgb,var(--bind-ink) 22%,transparent); position:relative; flex:none; transition:background-color .2s}
+.sw i{position:absolute; top:3px; right:3px; width:16px; height:16px; border-radius:50%; background:var(--bind-ink); transition:right .2s}
+.sw.on{background:var(--bind-gilt)} .sw.on i{right:19px}
+.screen .sw.paper{background:var(--rule)} .screen .sw.paper i{background:var(--raise); box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.screen .sw.paper.on{background:var(--brand)}
+
+/* tab pages */
+.vt{margin:0; padding:10px 18px 4px; font:700 23px/1.5 var(--f-title); color:var(--ink)}
+.card{margin:10px 14px; padding:14px; border-radius:18px; background:var(--raise); box-shadow:var(--shadow); display:grid; gap:10px}
+.screen.t-night .card, .screen.t-sepia .card{box-shadow:inset 0 0 0 1px var(--rule)}
+.big-n{font:600 26px/1.2 var(--f-ui); font-variant-numeric:tabular-nums}
+.big-n small{font-size:13px; font-weight:400; color:var(--ink2); margin-inline-start:4px}
+.sub{font-size:11.5px; color:var(--ink2)}
+.btn.wide{justify-content:center; width:100%}
+.lrow{display:flex !important; align-items:center; gap:10px; width:100%; padding:12px 18px !important; border-bottom:1px solid var(--rule); font:400 13.5px/1.6 var(--f-ui); color:var(--ink)}
+.lrow .lt{flex:1; min-width:0; display:grid}
+.lrow .lt small{font-size:11px; color:var(--ink2)}
+.lrow > .ic{width:18px; height:18px; color:var(--ink2)}
+.dlr{--p:0; width:30px; height:30px; border-radius:50%; flex:none; display:grid; place-items:center; color:var(--gilt-ink);
+  background:conic-gradient(from 0deg, var(--gilt) calc(var(--p) * 1%), var(--rule) 0)}
+.dlr::before{content:""; grid-area:1/1; width:24px; height:24px; border-radius:50%; background:var(--page)}
+.dlr .ic{grid-area:1/1; width:14px; height:14px; position:relative}
+.grp-h{padding:16px 18px 4px; font:500 11.5px var(--f-ui); color:var(--ink2)}
+.seg-in{display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:3px; border-radius:12px; background:var(--sunk); margin:6px 14px}
+.seg-in button{padding:7px 0 !important; border-radius:9px; text-align:center !important; font-size:13px !important; color:var(--ink2) !important}
+.seg-in button[aria-pressed="true"]{background:var(--raise) !important; color:var(--ink) !important; box-shadow:var(--shadow)}
+.seg-in.two{grid-template-columns:1fr 1fr}
+.ver{padding:18px; text-align:center; font-size:11px; color:var(--ink2)}
+
+/* wide */
+.wide{flex:1; min-height:0; display:grid; grid-template-columns:320px minmax(0,1fr); direction:rtl; text-align:right; background:var(--page); position:relative; isolation:isolate}
+.side{display:flex; flex-direction:column; min-height:0; border-inline-end:1px solid var(--rule); background:var(--raise)}
+.side-h{background:var(--bind); color:var(--bind-ink); display:flex; align-items:center; gap:12px; padding:16px 20px; position:relative}
+.side-h .fr{inset:6px}
+.side-h .mk{width:24px; height:43px}
+.side-h .wm{justify-items:start}
+.side-h .wm b{font-size:20px}
+.side-h .wm span{font-size:12px}
+.side .sfield{margin:14px 14px 6px; width:calc(100% - 28px)}
+.side-meta{display:flex; justify-content:space-between; padding:8px 18px 6px; font-size:11.5px; color:var(--ink2)}
+.side-meta span:first-child{font:600 12.5px var(--f-title); color:var(--ink)}
+.wmain{display:flex; flex-direction:column; min-height:0; position:relative}
+.wtop{flex:none; display:flex; align-items:center; gap:4px; padding:10px 20px; border-bottom:1px solid var(--rule)}
+.wtop .crumb{flex:1; min-width:0}
+.wtop .ctr{flex:none; margin-inline-end:10px}
+.wmain .page{max-width:660px; margin:0 auto; padding:34px 36px 50px; gap:20px}
+.wmain .shd h1{font-size:23px}
+.wbar{flex:none; display:flex; align-items:center; gap:18px; padding:10px 18px; background:var(--bind); color:var(--bind-ink)}
+.wb-meta{display:flex !important; align-items:center; gap:10px; flex:0 1 250px; min-width:0}
+.wb-meta > span:last-child{display:grid; min-width:0}
+.wb-meta b{font:500 12.5px/1.5 var(--f-ui); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.wb-meta small{font:400 11px var(--f-ui); color:var(--bind-mute)}
+.wb-ctl{display:flex; align-items:center; gap:4px}
+.wb-ctl button{width:36px; height:36px; display:grid !important; place-items:center; position:relative; color:var(--bind-ink) !important}
+.wb-ctl .ic{width:21px; height:21px}
+.wb-ctl .pp{width:40px; height:40px}
+.wb-ctl .skip span{font-size:7.5px}
+.wb-scrub{flex:1; display:flex; align-items:center; gap:10px; font:500 11px var(--f-ui); color:var(--bind-mute); font-variant-numeric:tabular-nums}
+.wb-scrub .track{flex:1}
+.wb-rate{padding:4px 10px !important; border-radius:999px; font:500 12px var(--f-ui) !important; box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bind-ink) 22%,transparent)}
+.wide .sheet{inset:auto 0 70px 0; margin:0 auto; width:min(520px,90%); border-radius:20px}
+.wide .toast{inset:auto 0 84px 0}
+.wide .scrim{background:color-mix(in srgb,var(--scrim) 60%,transparent)}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="262 40 558 1000">
+    <path fill="currentColor" d="M588.9,60.8 A75.5,75.5 0 1 0 588.9,206.2 A74.6,74.6 0 0 1 588.9,60.8 Z"/>
+    <path fill="none" stroke="currentColor" stroke-width="47" stroke-linejoin="miter" stroke-miterlimit="8" d="M395,891 L300,891 L300,565 C300,470 340,410 400,365 C455,325 515,312 541,269 C567,312 627,325 682,365 C742,410 782,470 782,565 L782,891 L687,891"/>
+    <path style="fill:var(--mk-fill);stroke:var(--mk-edge);stroke-width:11;stroke-linejoin:miter" d="M390,712 L390,600 A150,150 0 0 1 690,600 L690,622 L595,670 L595,600 A55,55 0 0 0 485,600 L485,660 L601,734 L601,858 L503,858 L503,782 Z"/>
+    <path style="fill:var(--mk-fill);stroke:var(--mk-edge);stroke-width:11" d="M541,880 L616,955 L541,1030 L466,955 Z"/>
+  </symbol>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <symbol id="i-chev-l" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-chev-d" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 9l7 7 7-7"/></symbol>
+  </g>
+  <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></g></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></symbol>
+  <symbol id="i-bookmark-f" viewBox="0 0 24 24"><path fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3.5v11M8 7.5l4-4 4 4M5.5 11v8.5h13V11"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 5.5v13"/><path fill="currentColor" d="M18.5 5.6v12.8a.7.7 0 0 1-1.1.6L8.6 12.6a.7.7 0 0 1 0-1.2l8.8-6.4a.7.7 0 0 1 1.1.6z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M18 5.5v13"/><path fill="currentColor" d="M5.5 5.6v12.8a.7.7 0 0 0 1.1.6l8.8-6.4a.7.7 0 0 0 0-1.2L6.6 5a.7.7 0 0 0-1.1.6z"/></symbol>
+  <symbol id="i-back15" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 12.5a7.6 7.6 0 1 0 2.3-5.9"/><path d="M6.6 2.9v3.9h3.9"/></g></symbol>
+  <symbol id="i-fwd15" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.4 12.5a7.6 7.6 0 1 1-2.3-5.9"/><path d="M17.4 2.9v3.9h-3.9"/></g></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/></g></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 5.5h6a2.5 2.5 0 0 1 2.5 2.5v11a2 2 0 0 0-2-2H3.5z"/><path d="M20.5 5.5h-6A2.5 2.5 0 0 0 12 8v11a2 2 0 0 1 2-2h6.5z"/></g></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h8.5M17.5 7H20M4 17h2.5M11.5 17H20"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></g></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-queue" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h12M4 11.5h12M4 16.5h7"/><path d="M15 15v5l4-2.5z" fill="currentColor"/></g></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v5.5H4.5V6H10"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></symbol>
+  <symbol id="i-wifi-dl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.2" r="1.1" fill="currentColor"/></g></symbol>
+  <symbol id="i-signal" viewBox="0 0 18 12"><g fill="currentColor"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></g></symbol>
+  <symbol id="i-wifi" viewBox="0 0 17 12"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M1.2 4.4a10.5 10.5 0 0 1 14.6 0M3.9 7.3a6.6 6.6 0 0 1 9.2 0"/><circle cx="8.5" cy="10.3" r="1" fill="currentColor"/></g></symbol>
+  <symbol id="i-battery" viewBox="0 0 27 13"><rect x=".75" y=".75" width="22.5" height="11.5" rx="3.4" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2"/><rect x="2.6" y="2.6" width="16.5" height="7.8" rx="2" fill="currentColor"/><path d="M25 4.5v4" stroke="currentColor" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="brand" dir="rtl" lang="ar">
+      <svg class="mk" aria-hidden="true"><use href="#mark"/></svg>
+      <div class="wm"><b>الإسلام</b><span>في ٢٠٠ سؤال وجواب</span></div>
+    </div>
+    <p class="eyebrow">Redesign · draft 0.1 · 3 December 2026</p>
+    <h1>A calmer way to read Hafiz al-Hakami’s primer, and to hear Sheikh Ibrahim Rafiq explain it.</h1>
+    <p class="lede">This draft settles the identity, the contents, the reading page, the player and the wide layout before any code is written. Every frame works, so tap through it. The text is the book’s own, and questions 12 to 18 open in the reader.</p>
+    <ul class="decided">
+      <li><b>Arabic only</b><span>The app and the site speak Arabic. This page is in English for the record.</span></li>
+      <li><b>One Expo app</b><span>iOS, Android and the web from one codebase, as Shawared is. Each question is a real web page.</span></li>
+      <li><b>Recordings on R2</b><span>A real player with lock-screen controls, and downloads for listening offline.</span></li>
+      <li><b>Three stores</b><span>App Store, Google Play and AppGallery, released the way Shawared is.</span></li>
+    </ul>
+  </header>
+
+  <div class="controls" role="toolbar" aria-label="Prototype settings">
+    <div class="cg"><span class="cl">Reading theme</span><div class="seg" data-ctl="theme"><button type="button" data-v="day">Day</button><button type="button" data-v="sepia">Paper</button><button type="button" data-v="night">Night</button></div></div>
+    <div class="cg"><span class="cl">Typeface</span><div class="seg" data-ctl="face"><button type="button" data-v="amiri">Amiri</button><button type="button" data-v="naskh">Naskh</button></div></div>
+    <div class="cg"><span class="cl">Text size</span><div class="seg" data-ctl="size"><button type="button" data-v="-1" aria-label="Smaller text">A−</button><button type="button" data-v="1" aria-label="Larger text">A+</button></div></div>
+  </div>
+
+  <section class="doc" id="identity">
+    <div class="sec-head">
+      <h2><span>The mark and the cover</span><span class="ar" lang="ar">العلامة والغلاف</span></h2>
+      <p>The mark stays. Readers know the arch, the crescent and the Arabic question mark from the stores, so it is redrawn as clean vector paths rather than replaced. Its two browns become the palette: walnut for the cover and the controls, tan for ornament. The cover borrows from how books like this one were bound, in leather with a gilt frame. The reading page stays plain paper.</p>
+    </div>
+    <div class="board">
+      <figure class="tile" style="margin:0">
+        <div class="show on-paper app spec-tone"><svg class="mk mark-xl" aria-hidden="true"><use href="#mark"/></svg></div>
+        <figcaption class="cap"><b>The mark, redrawn</b>Same arch, crescent, question mark and diamond, as paths that hold at any size and in one colour.</figcaption>
+      </figure>
+      <figure class="tile" style="margin:0">
+        <div class="show app spec-tone on-bind" style="background:var(--bind); color:var(--bind-ink)" dir="rtl" lang="ar">
+          <span class="fr"><i></i><i></i><i></i><i></i></span>
+          <div style="display:grid; justify-items:center; gap:12px; text-align:center">
+            <svg class="mk" style="width:46px; height:82px" aria-hidden="true"><use href="#mark"/></svg>
+            <div class="wm"><b>الإسلام</b><span>في ٢٠٠ سؤال وجواب</span></div>
+          </div>
+        </div>
+        <figcaption class="cap"><b>The cover</b>Walnut leather and a gilt double frame with diamond corners. It heads the contents, the player and the lock-screen artwork.</figcaption>
+      </figure>
+      <figure class="tile" style="margin:0">
+        <div class="show app spec-tone">
+          <div class="icons">
+            <figure><span class="icon today"><svg class="mk" style="color:#5F3913; --mk-fill:#C49A6C; --mk-edge:#5F3913" aria-hidden="true"><use href="#mark"/></svg></span>Today</figure>
+            <figure><span class="icon prop on-bind"><svg class="mk" aria-hidden="true"><use href="#mark"/></svg></span>Proposed</figure>
+            <figure><span class="icon dark on-bind"><svg class="mk" aria-hidden="true"><use href="#mark"/></svg></span>iOS dark</figure>
+          </div>
+        </div>
+        <figcaption class="cap"><b>The app icon</b>White today. Walnut is proposed: it reads as a book on the home screen and stands apart from white icons.</figcaption>
+      </figure>
+      <figure class="tile" style="margin:0">
+        <div class="show on-paper app spec-tone" dir="rtl" lang="ar">
+          <div class="dia-demo">
+            <div><span class="medal lg"><span>١٥</span></span><span class="lbl">A question’s number</span></div>
+            <div><span style="font:400 12.5px var(--f-ui); color:var(--ink2)">مراتب الدين <i class="dm sep"></i> الإسلام وأدلته</span><span class="lbl">A path</span></div>
+            <div><span style="display:flex; gap:12px; padding-inline-start:4px"><i class="dm on"></i><i class="dm ring"></i><i class="dm"></i></span><span class="lbl">Read, here, not yet</span></div>
+          </div>
+        </div>
+        <figcaption class="cap"><b>The diamond</b>The dot under the question mark is the app’s one ornament. It frames numbers, separates a path and shows progress.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="doc" id="colour">
+    <div class="sec-head">
+      <h2><span>Colour and type</span><span class="ar" lang="ar">الألوان والخطوط</span></h2>
+      <p>Three reading themes share one set of roles: page, ink, Quran, ornament and cover. Day is for most reading, Paper softens long sessions, and Night keeps the browns warm instead of turning grey.</p>
+    </div>
+    <div class="themes-row">
+      <figure class="tcard app t-day" data-theme-card><div class="tc-page" lang="ar"></div><figcaption><b>Day · نهاري</b><span class="chips"></span></figcaption></figure>
+      <figure class="tcard app t-sepia" data-theme-card><div class="tc-page" lang="ar"></div><figcaption><b>Paper · ورقي</b><span class="chips"></span></figcaption></figure>
+      <figure class="tcard app t-night" data-theme-card><div class="tc-page" lang="ar"></div><figcaption><b>Night · ليلي</b><span class="chips"></span></figcaption></figure>
+    </div>
+    <div class="spec">
+      <div class="spec-page app" id="specimen" lang="ar"></div>
+      <div class="notes-col" style="padding-top:0; max-width:none">
+        <p class="fine" style="font-size:var(--t-s)">Amiri revives the Bulaq press Naskh that printed classical books like this one, so it sets the book’s text by default. Noto Naskh Arabic reads larger at small sizes and is one tap away. Switch between them with Typeface above.</p>
+        <ul class="roles">
+          <li><b>Titles · Noto Kufi Arabic</b><span>Close to the wordmark of the old logo.</span></li>
+          <li><b>Question and answer · Amiri</b><span>Bold for the question, justified for the answer, each marked in the margin as in the printed book.</span></li>
+          <li><b>Quran · Amiri Quran</b><span>Inside ornate brackets, in the cover’s brown, with the surah and verse in small type.</span></li>
+          <li><b>Hadith</b><span>Keeps its «» marks, in the ornament colour.</span></li>
+          <li><b>Footnote numbers</b><span>Tinted and tappable. The notes sit under a short rule, as in print.</span></li>
+          <li><b>Interface · IBM Plex Sans Arabic</b><span>Controls, lists, numbers.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc" id="contents">
+    <div class="sec-head">
+      <h2><span>Contents and search</span><span class="ar" lang="ar">الفهرس والبحث</span></h2>
+      <p>The app opens on the contents, under the cover, with the question you stopped at on top. There is no guided tour and no bookmark to remember to set: the app keeps your place on its own.</p>
+    </div>
+    <div class="stage">
+      <figure class="phone-col" style="margin:0"><div class="phone" data-frame="home" data-stack="home"><div class="app screen"></div></div><figcaption>Contents · الفهرس</figcaption></figure>
+      <figure class="phone-col" style="margin:0"><div class="phone" data-frame="search" data-stack="home search" data-q="الشفاعة"><div class="app screen"></div></div><figcaption>Search · البحث</figcaption></figure>
+      <div class="notes-col">
+        <ul class="try">
+          <li><b>The book’s own outline,</b> <span>from its parts down to each question, with a progress line under every part.</span></li>
+          <li><b>Diamonds</b> <span>are filled for read, ringed for where you are and empty for not yet. A question counts as read once you reach its end.</span></li>
+          <li><b>Tap a part</b> <span>to open it, and a question to read it.</span></li>
+          <li><b>Search ignores harakat and the forms of hamza.</b> <span>Try <span class="ar-i" lang="ar">القدر</span> or <span class="ar-i" lang="ar">الصراط</span>. This page searches the 212 titles and 223 questions; the app searches the answers and footnotes too.</span></li>
+          <li><b>Two typos in the old contents are fixed:</b> <span><span class="ar-i" lang="ar">الإنسان</span> and <span class="ar-i" lang="ar">وأدلته</span>.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc" id="reading">
+    <div class="sec-head">
+      <h2><span>Reading</span><span class="ar" lang="ar">القراءة</span></h2>
+      <p>A question reads as one page of text instead of a stack of cards. The explanation sits under the title, so you can listen while you read, which is what the app was made for.</p>
+    </div>
+    <div class="stage">
+      <figure class="phone-col" style="margin:0"><div class="phone" data-frame="reader" data-stack="home reader"><div class="app screen"></div></div><figcaption>A question · السؤال ١٥</figcaption></figure>
+      <div class="notes-col">
+        <ul class="try">
+          <li><b>Tap a footnote number.</b> <span>The note opens in a sheet. All notes also sit at the end under a short rule.</span></li>
+          <li><b>Tap <span class="ar-i" lang="ar">استمع للشرح</span>.</b> <span>The player docks at the bottom and keeps playing as you move between questions.</span></li>
+          <li><b>Tap <span class="ar-i" lang="ar">شاهد</span>.</b> <span>The YouTube player loads only once you press play, so opening a question contacts no one.</span></li>
+          <li><b>Tap <span class="ar-i" lang="ar">أ</span></b> <span>for the theme, five text sizes and the typeface.</span></li>
+          <li><b>Swipe sideways,</b> <span>or use <span class="ar-i" lang="ar">السابق</span> and <span class="ar-i" lang="ar">التالي</span> at the end of the page.</span></li>
+          <li><b>The bookmark</b> <span>keeps a question in <span class="ar-i" lang="ar">المحفوظات</span>. Share sends its link, islam200qa.ieasybooks.com/15, which already works today.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc" id="listening">
+    <div class="sec-head">
+      <h2><span>Listening and watching</span><span class="ar" lang="ar">الاستماع والمشاهدة</span></h2>
+      <p>The recordings move from Google Drive to R2. One player serves the whole app, with lock-screen and notification controls, playback speed, and going on to the next question’s explanation. Explanations download by question, by part or all at once, and then play without a connection.</p>
+    </div>
+    <div class="stage">
+      <figure class="phone-col" style="margin:0"><div class="phone" data-frame="player" data-stack="home reader player"><div class="app screen"></div></div><figcaption>The player · المشغّل</figcaption></figure>
+      <figure class="phone-col" style="margin:0"><div class="phone" data-frame="downloads" data-stack="downloads"><div class="app screen"></div></div><figcaption>Downloads · التنزيلات</figcaption></figure>
+      <div class="notes-col">
+        <ul class="try">
+          <li><b>The player opens from the bar</b> <span>at the bottom of any screen, and the bar follows you everywhere.</span></li>
+          <li><b>The lock screen shows the cover,</b> <span>with the question’s number in its diamond.</span></li>
+          <li><b>Download a part</b> <span>in the downloads tab, or one explanation from the player. Wi‑Fi only is on by default.</span></li>
+          <li><b>Video stays on YouTube,</b> <span>loaded on demand, as the reader shows.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc" id="wide">
+    <div class="sec-head">
+      <h2><span>Wide windows and the web</span><span class="ar" lang="ar">الشاشات الواسعة والموقع</span></h2>
+      <p>From 960 pixels wide, on tablets and desktops, the contents become a sidebar at the start and the question sits in a reading column, with the player along the bottom. On the web every question is rendered ahead of time at its current address, so links shared over the years keep working and search engines can read the text.</p>
+    </div>
+    <div class="wide-host">
+      <div class="wide-stage">
+        <div class="browser" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="addr">islam200qa.ieasybooks.com<span>/15</span></span></div>
+        <div class="app wide" data-frame="wide" data-stack="wide"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc" id="decide">
+    <div class="sec-head">
+      <h2><span>Still to decide</span><span class="ar" lang="ar">ما بقي</span></h2>
+      <p>Answer these by number. The next draft then covers the about, privacy and support pages, the splash screen and the store screenshots.</p>
+    </div>
+    <ol class="decide">
+      <li><b>The app icon:</b> <span>the walnut ground proposed here, or white as today.</span></li>
+      <li><b>The book’s default typeface:</b> <span>Amiri as proposed, or Noto Naskh Arabic.</span></li>
+      <li><b>The Quran’s colour:</b> <span>the cover’s brown as proposed, or the same ink as the text.</span></li>
+      <li><b>Navigation:</b> <span>four tabs (contents, saved, downloads, settings) as proposed, or the contents alone with the rest behind one button.</span></li>
+    </ol>
+    <p class="fine">Prototype notes: audio is simulated, durations and file sizes are placeholders until the recordings are measured, and the YouTube player can’t run inside this page, so the video frame links to the video.</p>
+  </section>
+</div>
+
+<script type="application/json" id="book">{"tree":[1,{"t":"أول ما يجب على الإنسان والغاية من وجوده","a":2,"b":12},{"t":"مراتب الدين","c":[13,{"t":"الإسلام وأدلته","a":14,"b":35},{"t":"الإيمان وأدلته","c":[36,{"t":"الإيمان قول وعمل","a":37,"b":42},{"t":"الإيمان بالله وأقسامه الثلاثة","c":[43,{"t":"توحيد الألوهية وضده الشرك","a":44,"b":47},{"t":"توحيد الربوبية وضده الكفر","a":48,"b":49},{"t":"توحيد الأسماء والصفات وأدلته وبيان بعض ما اختلف فيه في هذا الباب","a":50,"b":70},71]},{"t":"الإيمان بالملائكة","a":72,"b":74},{"t":"الإيمان بالكتب","a":75,"b":84},{"t":"الإيمان بالرسل","a":85,"b":98},{"t":"الإيمان باليوم الآخر","c":[99,100,101,{"t":"بعض أمارات اليوم الآخر","a":102,"b":103},104,{"t":"فتنة القبر ونعيمه أو عذابه","a":105,"b":106},{"t":"البعث والنفخ","a":107,"b":109},{"t":"الحشر","a":110,"b":113},{"t":"العرض والحساب ونشر الصحف","a":114,"b":117},{"t":"الميزان وبيان وصفه","a":118,"b":119},{"t":"الصراط","a":120,"b":121},{"t":"القصاص وصفته","a":122,"b":123},{"t":"الحوض وصفته","a":124,"b":125},{"t":"الجنة والنار ووصفهما وبعض الشبه المتعلقة بهما","a":126,"b":129},130,{"t":"الشفاعة وأنواعها","a":131,"b":132},133]},{"t":"الإيمان بالقدر","c":[134,135,{"t":"المرتبة الأولى: الإيمان بالعلم","a":136,"b":136},{"t":"المرتبة الثانية: الإيمان بالكتابة وبيان أنواعها","a":137,"b":143},{"t":"المرتبة الثالثة: الإيمان بالمشيئة","a":144,"b":145},{"t":"المرتبة الرابعة: الإيمان بالخلق","a":146,"b":146},{"t":"بعض الشبهات المتعلقة بباب القدر","a":147,"b":150}]},151]},{"t":"الإحسان وأدلته","a":152,"b":152}]},{"t":"الكفر وأنواعه","c":[153,154,{"t":"الكفر الأكبر وأقسامه","a":155,"b":157},158,159,{"t":"أقسام الظلم والفسوق والنفاق","a":160,"b":163},{"t":"من أشكال الكفر: حكم السحر والساحر","a":164,"b":166},{"t":"الرقى المشروعة  والرقى الممنوعة","a":167,"b":168},{"t":"حكم التعاليق والتمائم","a":169,"b":170},{"t":"حكم الكهان والمنجمين","a":171,"b":174},175,176]},{"t":"أقسام المعاصي وبم تكفر السيئات","c":[177,178,{"t":"التوبة النصوح","a":179,"b":185}]},{"t":"الصراط المستقيم الذي أمرنا الله تعالى بسلوكه","c":[{"t":"السنّة","a":186,"b":188},{"t":"البدع وأنواعها","a":189,"b":195}]},{"t":"الواجب التزامه في أصحاب الرسول صلى الله عليه وسلم وأهل بيته","a":196,"b":206},{"t":"متفرقات","a":207,"b":211},212],"titles":["المقدمة","أول ما يجب على العباد","الأمر الذي خلق الله الخلق لأجله","معنى العبد","تعريف العبادة","متى يكون العمل عبادة","علامة محبة العبد ربه عز وجل","بماذا عرف العباد ما يحبه الله ويرضاه","شروط العبادة","صدق العزيمة","معنى إخلاص النية","الشَّرع الذي أمر اللهُ تعالى أن لا يُدان إلا به","مراتب دين الإسلام","معنى الإسلام","الدليل على شموله الدين كله عند الإطلاق","الدليل على تعريف الدين بالأركان الخمسة عند التفصيل","محلُّ الشهادتين من الدّين","دليل شهادة أن لا إله إلا الله","معنى شهادة أن لا إله إلا الله","شروط شهادة أن لا إله إلا الله","دليل اشتراط العلم من الكتاب والسنة","دليل اشتراط اليقين من الكتاب والسنة","دليل اشتراط الانقياد من الكتاب والسنة","دليل اشتراط القبول من الكتاب والسنة","دليل الصدق من الكتاب والسنة","دليل اشتراط المحبة من الكتاب والسنة","دليل الموالاة لله والمعاداة لأجله","دليل شهادة أن محمدا رسول الله صلى الله عليه وسلم","معنى شهادة أن محمدا رسول الله صلى الله عليه وسلم","شروط شهادة أن محمدا رسول الله صلى الله عليه وسلم","دليل الصلاة والزكاة","دليل الصوم","دليل الحج","حكم من جحد واحدا من قواعد الإسلام الخمس أو أقر به واستكبر عنه","حكم من أقر بها ثم تركها لنوع تكاسل أو تأويل","تعريف الإيمان","الدليل على أن الإيمان قول وعمل","الدليل على زيادة الإيمان ونقصانه","الدليل على تفاضل أهل الإيمان فيه","الدليل على أن الإيمان يشمل الدين كله عند الإطلاق","الدليل على تعريف الإيمان بالأركان الستة عند التفصيل من السنة والكتاب","معنى الإيمان بالله عز وجل","توحيد الإلهية","ما يضاد توحيد الإلهية","الشرك الأكبر","الشرك الأصغر","الفرق بين الواو وثم","توحيد الربوبية","ما يضاد توحيد الربوبية","توحيد الأسماء والصفات","دليل الأسماء الحسنى من الكتاب والسنة","مثال الأسماء الحسنى من القرآن","مثال الأسماء الحسنى من السنة","دلالة الأسماء الحسنى وأمثلتها","أقسام دلالة الأسماء الحسنى من جهة التضمن","أقسام الأسماء الحسنى من جهة إطلاقها على الله عز وجل","مثال لصفات الذات من الكتاب","مثال لصفات الذات من السنة","مثال لصفات الأفعال من الكتاب","مثال لصفات الأفعال من السنة","أسماء الله تعالى كلها توقيفية","ما يتضمنه اسمه العلي الأعلى وما في معناه","دليل علو الفوقية من الكتاب","دليل علو الفوقية من السنة","أقوال أئمة السلف الصالح في مسألة الاستواء","دليل علو القهر من الكتاب","دليل علو القهر من السنة","دليل علو الشأن","معنى قوله عليه السلام في الأسماء الحسنى من أحصاها دخل الجنة","ما يضاد توحيد الأسماء والصفات","جميع أنواع التوحيد متلازمة","الدليل على الإيمان بالملائكة من الكتاب والسنة","معنى الإيمان بالملائكة","بعض أنواع الملائكة","دليل الإيمان بالكتب","تسمية الكتب في القرآن","معنى الإيمان بكتب الله عز وجل","منزلة القرآن من الكتب المتقدمة","ما يجب التزامه في حق القرآن على جميع الأمة","معنى التمسك بالكتاب والقيام بحقه","حكم من قال بخلق القرآن","صفة الكلام ذاتية أو فعلية","التعريف بالواقفة وبيان حكمهم","حكم من قال لفظي بالقرآن مخلوق","دليل الإيمان بالرسل","معنى الإيمان بالرسل","اتفقت دعوة الرسل على أصل العبادة وأساسها","الدليل على اتفاق الرسل في أصل العبادة","الدليل على اختلاف شرائع الرسل في الفروع","هل قص الله جميع الرسل في القرآن","جملة الرسل الذين سماهم الله في القرآن","أُولو العزم من الرسل","أول الرسل","متى كان الاختلاف","خاتم النبيين والدليل على ذلك","خصائص النبي صلى الله عليه وسلم","معجزات الأنبياء","دليل إعجاز القرآن الكريم","دليل الإيمان باليوم الآخر","معنى الإيمان باليوم الآخر","متى تكون الساعة","مثال أمارات الساعة من الكتاب","مثال أمارات الساعة من السنة","دليل الإيمان بالموت","دليل فتنة القبر ونعيمه أو عذابه من الكتاب","دليل فتنة القبر ونعيمه أو عذابه من السنة","دليل البعث من القبور","حكم من كذب البعث","دليل النفخ في الصور وكم نفخات ينفخ فيه","صفة الحشر من الكتاب","صفة الحشر من السنة","صفة الموقف من الكتاب","صفة الموقف من السنة","صفة العرض والحساب من الكتاب","صفة العرض والحساب من السنة","صفة نشر الصحف من الكتاب","دليل نشر الصحف من السنة","دليل الميزان من الكتاب وبيان صفة الوزن","دليل الميزان من السنة وبيان صفة الوزن","دليل الصراط من الكتاب","دليل الصراط من السنة","دليل القصاص من الكتاب","دليل القصاص وصفته من السنة","دليل الحوض من الكتاب","دليل الحوض وصفته من السنة","دليل الإيمان بالجنة والنار","معنى الإيمان بالجنة والنار","الدليل على وجود الجنة والنار الآن","الدليل على بقاء الجنة والنار وأنهما لا يفنيان","الدليل على أن المؤمنين يرون ربهم تبارك وتعالى في الدار الآخرة","دليل الإيمان بالشفاعة وممن تكون ولمن تكون","أنواع الشفاعة الست وأعظمها","معنى حديث لن يُدخل الجنة أحد عمله والجمع بينه وبين آية وَنُودُوا أَنْ تِلْكُمُ الْجَنَّةُ أُورِثْتُمُوهَا بِمَا كُنْتُمْ تَعْمَلُون","دليل الإيمان بالقدر جملة","مراتب الإيمان بالقدر","دليل المرتبة الأولى الإيمان بالعلم","دليل المرتبة الثانية الإيمان بكتابة المقادير وما يدخلها من التقادير","دليل التقدير الأزلي","دليل التقدير العمري يوم الميثاق","دليل التقدير العمري الذي عند أول تخليق النطفة","دليل التقدير الحولي في ليلة القدر","دليل التقدير اليومي","ما يقتضيه سبق المقادير بالشقاوة والسعادة","دليل المرتبة الثالثة وهي الإيمان بالمشيئة","الإرادة في النصوص جاءت على معنيين","دليل المرتبة الرابعة من الإيمان بالقدر وهي مرتبة الخلق","معنى قول النبي عليه السلام والخير كله في يديك والشر ليس إليك","للعباد قدرة على أعمالهم ولهم مشيئة وإرادة","أليس ممكنا في قدرة الله أن يجعل كل عباده مؤمنين","منزلة الإيمان بالقدر من الدين","شعب الإيمان","دليل الإحسان من الكتاب والسنة","ما يضاد الإيمان","كيفية منافاة الكفر الاعتقادي للإيمان بالكلية","أقسام الكفر الأكبر المخرج من الملة","كفر الجهل والتكذيب","كفر النفاق","الكفر العملي الذي لا يخرج من الملة","السجود للصنم والاستهانة بالكتاب وسب الرسول والهزل بالدين","أقسام الظلم والفسوق والنفاق","مثال كل من الظلم الأكبر والأصغر","مثال الفسوق الأكبر والأصغر","مثال النفاق الأكبر والأصغر","حكم السحر والساحر","حد الساحر","تعريف النشرة وبيان حكمها","الرقى المشروعة","الرقى الممنوعة","حكم التعاليق من التمائم والأوتار والحلق والخيوط والودع ونحوها","حكم التعاليق من القرآن","حكم الكهان","حكم من صدق كاهنا","حكم التَّنْجيم","حكم الاستسقاء بالأنواء","حكم الطِّيَرَة وما يُذْهِبُها","حكم العين","أقسام المعاصي وبماذا تكفر السيئات","تعريف الكبائر","ما تكفر به جميع الصغائر والكبائر","التوبة النصوح","وقت انقطاع التوبة في حق كل فرد من أفراد الناس","انقطاع التوبة من عمر الدنيا","حكم من مات من الموحدين مُصِرَّا على كبيرة","هل الحدود كفارات لأهلها","الجمع بين قوله عليه السلام فهو إلى الله إن شاء عفا عنه وإن شاء عاقبه وبين أن من رجحت سيئاته بحسناته دخل النار","المراد بالصراط المستقيم الذي أمرنا الله تعالى بسلوكه","الصراط المستقيم كيفية سلوكه والسلامة من الانحراف عنه","ما يضاد السنة","أقسام البدعة باعتبار إخلالها بالدين","البدع المكفرة","البدع الغير مكفرة","أقسام البدع بحسب ما تقع فيه","أقسام البدع في العبادات","حالات البدعة مع العبادة التي تقع فيها","البدع في المعاملات","الواجب التزامه في أصحاب رسول الله صلى الله عليه وسلم وأهل بيته","أفضل الصحابة إجمالا","أفضل الصحابة تفصيلا","مدة الخلافة بعد رسول الله صلى الله عليه وسلم","الدليل على خلافة الأربعة جملة","الدليل على خلافة الثلاثة إجمالا","الدليل على خلافة أبي بكر وعمر رضي الله عنهما إجمالا","الدليل على خلافة أبي بكر وتقديمه فيها","الدليل على تقديم عمر في الخلافة بعد أبي بكر","الدليل على تقديم عثمان بعدهما في الخلافة","الدليل على خلافة علي وأولويته بالحق بعدهم","الواجب لولاة الأمور والدليل على ذلك","على من يجب الأمر بالمعروف والنهي عن المنكر وما مراتبه","حكم كرامات الأولياء","صفة أولياء الله","الطائفة التي عناها النبي عليه السلام بقوله لا تزال طائفة من أمتي على الحق ظاهرة","الخاتمة"],"qs":[[],["ما أول ما يجب على العباد؟"],["ما هو ذلك الأمر الذي خلق الله الخلق لأجله؟"],["ما معنى العبد؟"],["ما هي العبادة؟"],["متى يكون العمل عبادة؟"],["ما علامة محبة العبد ربه عز وجل؟"],["بماذا عرف العباد ما يحبه الله ويرضاه؟"],["كم شروط العبادة؟"],["ما هو صدق العزيمة؟"],["ما معنى إخلاص النية؟"],["ما هو الشرع الذي أمر اللهُ تعالى أن لا يُدان إلا به؟"],["كم مراتب دين الإسلام؟"],["ما معنى الإسلام؟"],["ما الدليل على شموله الدين كله عند الإطلاق؟"],["ما الدَّليل على تعريفه بالأركان الخمسة عند التفصيل؟"],["ما محل الشهادتين من الدين؟"],["ما دليل شهادة أن لا إله إلا الله؟"],["ما معنى شهادة أن لا إله إلا الله؟"],["ما هي شروط شهادة أن لا إله إلا الله التي لا تنفع قائلها إلا باجتماعها فيه؟"],["ما دليل اشتراط العلم من الكتاب والسنة؟"],["ما دليل اشتراط اليقين من الكتاب والسنة؟"],["ما دليل اشتراط الانقياد من الكتاب والسنة؟"],["ما دليل اشتراط القبول من الكتاب والسنة؟","ما دليل اشتراط الإخلاص من الكتاب والسنة؟"],["ما دليل الصدق من الكتاب والسنة؟"],["ما دليل اشتراط المحبة من الكتاب والسنة؟"],["ما دليل الموالاة لله والمعاداة لأجله؟"],["ما دليل شهادة أن محمدا رسول الله صلى الله عليه وسلم؟"],["ما معنى شهادة أن محمدا رسول الله صلى الله عليه وسلم؟"],["ما شروط شهادة أن محمدا رسول الله صلى الله عليه وسلم، وهل تقبل الشهادة الأولى بدونها؟"],["ما دليل الصلاة والزكاة؟"],["ما دليل الصوم؟"],["ما دليل الحج؟"],["ما حكم من جحد واحدا منها أو أقر به واستكبر عنه؟"],["ما حكم من أقر بقواعد الإسلام الخمس ثم تركها لنوع تكاسل أو تأويل؟"],["ما هو الإيمان؟"],["ما الدليل على أنه قول وعمل؟"],["ما الدليل على زيادة الإيمان ونقصانه؟"],["ما الدليل على تفاضل أهل الإيمان فيه؟"],["ما الدليل على أن الإيمان يشمل الدين كله عند الإطلاق؟"],["ما الدليل على تعريف الإيمان بالأركان الستة عند التفصيل؟","ما دليلها من الكتاب جملة؟"],["ما معنى الإيمان بالله عز وجل؟"],["ما هو توحيد الإلهية؟"],["ما هو ضد توحيد الإلهية؟"],["ما هو الشرك الأكبر؟"],["ما هو الشرك الأصغر؟"],["ما الفرق بين الواو وثم في هذه الألفاظ؟"],["ما هو توحيد الربوبية؟"],["ما ضد توحيد الربوبية؟"],["ما هو توحيد الأسماء والصفات؟"],["ما دليل الأسماء الحسنى من الكتاب والسنة؟"],["ما مثال الأسماء الحسنى من القرآن؟"],["ما مثال الأسماء الحسنى من السنة؟"],["على كم نوع دلالة الأسماء الحسنى؟","ما مثال ذلك؟"],["على كم قسم دلالة الأسماء الحسنى من جهة التضمن؟"],["كم أقسام الأسماء الحسنى من جهة إطلاقها على الله عز وجل؟"],["تقدم أن صفات الله تعالى منها ذاتية وفعلية، فما مثال صفات الذات من الكتاب؟"],["ما مثال صفات الذات من السنة؟"],["ما مثال صفات الأفعال من الكتاب؟"],["ما مثال صفات الأفعال من السنة؟"],["هل يشتق من كل صفات الأفعال أسماء أم أسماء الله كلها توقيفية؟"],["ماذا يتضمن اسمه العلي الأعلى وما في معناه كالظاهر والقاهر والمتعال؟"],["ما دليل علو الفوقية من الكتاب؟"],["ما دليل ذلك من السنة؟"],["ماذا قال أئمة الدين من السلف الصالح في مسألة الاستواء؟"],["ما دليل علو القهر من الكتاب؟"],["ما دليل ذلك من السنة؟"],["ما دليل علو الشأن وما الذي يجب نفيه عن الله عز وجل؟"],["ما معنى قوله صلى الله عليه وسلم في الأسماء الحسنى «من أحصاها دخل الجنة»؟"],["ما ضد توحيد الأسماء والصفات؟"],["هل جميع أنواع التوحيد متلازمة فَيُنَافِيهَا كلها ما ينافي نوعا منها؟"],["ما الدليل على الإيمان بالملائكة من الكتاب والسنة؟"],["ما معنى الإيمان بالملائكة؟"],["اذكر بعض أنواعهم باعتبار ما هيَّأهم الله له ووكلهم به؟"],["ما دليل الإيمان بالكتب؟"],["هل سميت جميع الكتب في القرآن؟"],["ما معنى الإيمان بكتب الله عز وجل؟"],["ما منزلة القرآن من الكتب المتقدمة؟"],["ما الذي يجب التزامه في حق القرآن على جميع الأمة؟"],["ما معنى التمسك بالكتاب والقيام بحقه؟"],["ما حكم من قال بخلق القرآن؟"],["هل صفة الكلام ذاتية أو فعلية؟"],["من هم الواقفة وما حكمهم؟"],["ما حكم من قال لفظي بالقرآن مخلوق؟"],["ما دليل الإيمان بالرسل؟"],["ما معنى الإيمان بالرسل؟"],["هل اتفقت دعوة الرسل فيما يأمرون به وينهون عنه؟"],["ما الدليل على اتفاقهم في أصل العبادة المذكورة؟"],["ما دليل اختلاف شرائعهم في فروعها من الحلال والحرام؟"],["هل قص الله جميع الرسل في القرآن؟"],["كم سمى منهم في القرآن؟"],["من هم أُولو العزم من الرسل؟"],["من أول الرسل؟"],["متى كان الاختلاف؟"],["من هو خاتم النبيين؟","ما الدليل على ذلك؟"],["بماذا اختُصَّ نبينا محمد صلى الله عليه وسلم عن غيره من الأنبياء؟"],["ما هي معجزات الأنبياء؟"],["ما دليل إعجاز القرآن؟"],["ما دليل الإيمان باليوم الآخر؟"],["ما معنى الإيمان باليوم الآخر وما الذي يدخل فيه؟"],["هل يعلم أحد متى تكون الساعة؟"],["ما مثال أمارات الساعة من الكتاب؟"],["ما مثال أمارات الساعة من السنة؟"],["ما دليل الإيمان بالموت؟"],["ما دليل فتنة القبر ونعيمه أو عذابه من الكتاب؟"],["ما دليل ذلك من السنة؟"],["ما دليل البعث من القبور؟"],["ما حكم من كذَّب البعث؟"],["ما دليل النفخ في الصور وكم نفخات ينفخ فيه؟"],["كيف صفة الحشر من الكتاب؟"],["كيف صفته من السنة؟"],["كيف صفة الموقف من الكتاب؟"],["كيف صفة الموقف من السنة؟"],["كيف صفة العرض والحساب من الكتاب؟"],["كيف صفة ذلك من السنة؟"],["كيف صفة نشر الصحف من الكتاب؟"],["ما دليل ذلك من السنة؟"],["ما دليل الميزان من الكتاب وكيف صفة الوزن؟"],["ما دليل ذلك وصفته من السنة؟"],["ما دليل الصراط من الكتاب؟"],["ما دليل ذلك وصفته من السنة؟"],["ما دليل القصاص من الكتاب؟"],["ما دليل القصاص وصفته من السنة؟"],["ما دليل الحوض من الكتاب؟"],["ما دليله وصفته من السنة؟"],["ما دليل الإيمان بالجنة والنار؟"],["ما معنى الإيمان بالجنة والنار؟"],["ما الدليل على وجودهما الآن؟"],["ما الدليل على بقائهما لا تفنيان أبدا؟"],["ما الدليل على أن المؤمنين يرون ربهم تبارك وتعالى في الدار الآخرة؟"],["ما دليل الإيمان بالشفاعة، وممن تكون، ولمن تكون، ومتى تكون؟"],["كم أنواع الشفاعة وما أعظمها؟"],["هل يدخل الجنة أو ينجو من النار أحد بعمله؟","ما الجمع بين هذا الحديث وبين قوله تعالى: {وَنُودُوا أَنْ تِلْكُمُ الْجَنَّةُ أُورِثْتُمُوهَا بِمَا كُنْتُمْ تَعْمَلُونَ} [الأعراف: ٤٣]"],["ما دليل الإيمان بالقدر جملة؟"],["كم مراتب الإيمان بالقدر؟"],["ما دليل المرتبة الأولى وهي الإيمان بالعلم؟"],["ما دليل المرتبة الثانية، وهي الإيمان بكتابة المقادير؟","كم يدخل في هذه المرتبة من التقادير؟"],["ما دليل التقدير الأزلي؟"],["ما دليل التقدير العمري يوم الميثاق؟"],["ما دليل التقدير العمري الذي عند أول تخليق النطفة؟"],["ما دليل التقدير الحولي في ليلة القدر؟"],["ما دليل التقدير اليومي؟"],["ماذا يقتضيه سبق المقادير بالشقاوة والسعادة؟"],["ما دليل المرتبة الثالثة وهي الإيمان بالمشيئة؟"],["قد أخبرنا الله تعالى في كتابه وعلى لسان رسوله وبما علمنا من صفات أنه يحب المحسنين والمتقين والصابرين، ويرضى عن الذين آمنوا وعملوا الصالحات ولا يحب الكافرين ولا الظالمين ولا يرضى لعباده الكفر ولا يحب الفساد، مع كون كل ذلك بمشيئة الله وإرادته وأنه لو شاء لم يكن ذلك فإنه لا يكون في ملكه ما لا يريد، فما الجواب لمن قال: كيف يشاء ويريد ما لا يرضى به ولا يحبه؟"],["ما دليل المرتبة الرابعة من الإيمان بالقدر وهي مرتبة الخلق؟"],["ما معنى قول النبي صلى الله عليه وسلم: «والخير كله في يديك والشر ليس إليك» (١) مع أن الله سبحانه خالق كل شيء؟"],["هل للعباد قدرة ومشيئة على أفعالهم المضافة إليهم؟"],["ما جواب من قال: أليس ممكنا في قدرة الله أن يجعل كل عباده مؤمنين مهتدين طائعين مع محبته ذلك منهم شرعا؟"],["ما منزلة الإيمان بالقدر من الدين؟"],["كم شعب الإيمان؟","بم فسر العلماء هذه الشعب؟","أذكر خلاصة ما عدوه؟"],["ما دليل الإحسان من الكتاب والسنة؟","ما هو الإحسان في العبادة؟"],["ما هو ضد الإيمان؟"],["بيِّن كيفية منافاة الكفر الاعتقادي للإيمان بالكلية وفصِّل لي ما أجملته في إزالته إياه."],["كم أقسام الكفر الأكبر المخرج من الملة؟"],["ما هو كفر الجهل والتكذيب؟","ما هو كفر الجحود؟","ما هو كفر العناد والاستكبار؟"],["ما هو كفر النفاق؟"],["ما هو الكفر العملي الذي لا يخرج من الملة؟"],["إذا قيل لنا: هل السجود للصنم والاستهانة بالكتاب وسب الرسول والهزل بالدين ونحو ذلك هذا كله من الكفر العملي فيما يظهر، فلم كان مخرجا من الدين وقد عرَّفتم الكفر الأصغر بالعملي؟"],["إلى كم ينقسم كل من الظلم والفسوق والنفاق؟"],["ما مثال كل من الظلم الأكبر والأصغر؟"],["ما مثال كل من الفسوق الأكبر والأصغر؟"],["ما مثال كل من النفاق الأكبر والأصغر؟"],["ما حكم السحر والساحر؟"],["ما حد الساحر؟"],["ما هي النشرة وما حكمها؟"],["ما هي الرقى المشروعة؟"],["ما هي الرقى الممنوعة؟"],["ما حكم التعاليق من التمائم والأوتار والحلق والخيوط والودع ونحوها؟"],["ما حكم المُعَلَّقِ إذا كان من القرآن؟"],["ما حكم الكهان؟"],["ما حكم من صدق كاهنا؟"],["ما حكم التَّنْجيم؟"],["ما حكم الاستسقاء بالأنْواء؟ (الأنواء: النجوم)"],["ما حكم الطِّيَرَة وما يذهبها؟"],["ما حكم العين؟"],["إلى كم قسم تنقسم المعاصي؟","بماذا تكفر السيئات؟"],["ما هي الكبائر؟"],["بماذا تكفر جميع الصغائر والكبائر؟"],["ما هي التوبة النصوح؟"],["متى تنقطع التوبة في حق كل فرد من أفراد الناس؟"],["متى تنقطع التوبة من عمر الدنيا؟"],["ما حكم من مات من الموحدين مُصِرَّا على كبيرة؟"],["هل الحدود كفارات لأهلها؟"],["ما الجمع بين قوله صلى الله عليه وسلم في هذا الحديث: «فهو إلى الله إن شاء عفا عنه وإن شاء عاقبه» (١) وبين ما تقدم من أن من رجحت سيئاته بحسناته دخل النار؟"],["ما هو الصراط المستقيم الذي أمرنا الله تعالى بسلوكه، ونهانا عن اتباع غيره؟"],["بماذا يتأتى سلوكه والسلامة من الانحراف عنه؟"],["ما ضد السنة؟"],["إلى كم قسم تنقسم البدعة باعتبار إخلالها بالدين؟"],["ما هي البدع المكفرة؟"],["ما هي البدعة التي هي غير مكفرة؟"],["كم أقسام البدع بحسب ما تقع فيه؟"],["إلى كم قسم تنقسم البدع في العبادات؟"],["كم حالة للبدعة مع العبادة التي تقع فيها؟"],["ما هي البدع في المعاملات؟"],["ما الواجب التزامه في أصحاب رسول الله صلى الله عليه وسلم وأهل بيته؟"],["من أفضل الصحابة إجمالا؟"],["من أفضل الصحابة تفصيلا؟"],["كم مدة الخلافة بعد رسول الله صلى الله عليه وسلم؟"],["ما الدليل على خلافة هؤلاء الأربعة جملة؟"],["ما الدليل على خلافة الثلاثة إجمالا؟"],["ما الدليل على خلافة أبي بكر وعمر رضي الله عنهما إجمالا؟"],["ما الدليل على خلافة أبي بكر وتقديمه فيها؟"],["ما الدليل على تقديم عمر في الخلافة بعد أبي بكر؟"],["ما الدليل على تقديم عثمان بعدهما في الخلافة؟"],["ما الدليل على خلافة علي وأولويته بالحق بعدهم؟"],["ما الواجب لولاة الأمور؟","ما الدليل على ذلك؟"],["على من يجب الأمر بالمعروف والنهي عن المنكر وما مراتبه؟"],["ما حكم كرامات الأولياء؟"],["من هم أولياء الله؟"],["من هي الطائفة التي عناها النبي صلى الله عليه وسلم بقوله: «لا تزال طائفة من أمتي على الحق ظاهرة لا يضرهم من خالفهم حتى يأتي أمر الله تبارك وتعالى» (١)؟"],[]],"demo":[{"id":12,"title":"الشَّرع الذي أمر اللهُ تعالى أن لا يُدان إلا به","paras":["س: ما هو الشرع الذي أمر اللهُ تعالى أن لا يُدان إلا به؟","جـ: هي الحنيفيَّة ملة إبراهيم عليه السلام، قال تبارك وتعالى: {إِنَّ الدِّينَ عِنْدَ اللهِ الإسلامُ} [آل عمران: ١٩] وقال تعالى: {أَفَغَيْرَ دِينِ اللهِ يَبْغُونَ وَلَهُ أَسْلَمَ مَنْ فِي السَّمَاوَاتِ وَالأَرْضِ طَوْعًا وَكَرْهًا} [آل عمران: ٨٣] وقال تعالى: {وَمَنْ يَرْغَبُ عَنْ مِلَّةِ إِبْرَاهِيمَ إِلَّا مَنْ سَفِهَ نَفْسَهُ} [البقرة: ١٣٠] وقال تعالى: {وَمَنْ يَبْتَغِ غَيْرَ الْإِسْلَامِ دِينًا فَلَنْ يُقْبَلَ مِنْهُ وَهُوَ فِي الآخِرَةِ مِنَ الْخَاسِرِينَ} [آل عمران: ٨٥] وقال تعالى: {أَمْ لَهُمْ شُرَكَاءُ شَرَعُوا لَهُمْ مِنَ الدِّينِ مَا لَمْ يَأْذَنْ بِهِ اللهُ} [الشورى: ٢١] وغيرها من الآيات."],"notes":[],"media":{"yt":"QEEMP6F1K2o"}},{"id":13,"title":"مراتب دين الإسلام","paras":["س: كم مراتب دين الإسلام؟","جـ: هو ثلاث مراتب: الإسلام والإيمان والإحسان، وكل واحد منها إذا أُطلِقَ شمل الدين كله."],"notes":[],"media":{"yt":"NVVcn3ukCRM"}},{"id":14,"title":"معنى الإسلام","paras":["س: ما معنى الإسلام؟","جـ: معناه الاستسلام لله بالتوحيد، والانقياد له بالطاعة، والخلوص من الشرك، قال الله تعالى: {وَمَنْ أَحْسَنُ دِينًا مِمَّنْ أَسْلَمَ وَجْهَهُ للهِ} [النساء: ١٢٥] وقال تعالى: {وَمَنْ يُسْلِمْ وَجْهَهُ إِلَى اللهِ وَهُوَ مُحْسِنٌ فَقَدِ اسْتَمْسَكَ بِالْعُرْوَةِ الْوُثْقَى} [لقمان: ٢٢] وقال تعالى: {فَإِلَهُكُمْ إِلَهٌ وَاحِدٌ فَلَهُ أَسْلِمُوا وَبَشِّرِ الْمُخْبِتِينَ} [الحج: ٣٤]."],"notes":[],"media":{"yt":"KeVagbON5nA"}},{"id":15,"title":"الدليل على شموله الدين كله عند الإطلاق","paras":["س: ما الدليل على شموله الدين كله عند الإطلاق؟","جـ: قال الله تعالى: {إِنَّ الدِّينَ عِنْدَ اللهِ الإسلَامُ} [آل عمران: ١٩] وقال النبي صلى الله عليه وسلم: «بدأ الإسلامُ غريبا وسيعودُ غريبا كما بدأ» (١) وقال صلى الله عليه وسلم: «أفضلُ الإسلامِ إيمانٌ باللهِ» (٢). وغير ذلك كثير."],"notes":["(١) رواه مسلم (الإيمان/٢٣٢)، والترمذي (٢٦٢٩)، وابن ماجه (٣٩٨٦، ٣٩٨٧)، وغيرهم.","(٢) رواه مسلم من حديث أبي هريرة رضي الله عنه، قال: \"سُئِلَ رسولُ الله صلى الله عليه وسلم أيُّ الأعمالِ أفضل؟ قال: إيمانٌ بالله..\". (الإيمان ١٣٥)، ورواه أحمد (٤/١١٤)، وعبد الرزاق (١١/١٢٧) من حديث عمرو بن عتبة."],"media":{"yt":"yWywTjIDyN8"}},{"id":16,"title":"الدليل على تعريف الدين بالأركان الخمسة عند التفصيل","paras":["س: ما الدَّليل على تعريفه بالأركان الخمسة عند التفصيل؟","جـ: قوله صلى الله عليه وسلم في حديث سؤالِ جبريلَ إياه عن الدين: «الإسلام أن تشهدَ أن لا إلهَ إلا الله وأنَّ محمداً رسولُ الله، وتقيمَ الصلاةَ، وتُؤتيَ الزكاةَ، وتصومَ رمضان، وتَحُجَّ البيتَ إن استطعتَ إليهِ سبيلا» (١) وقوله صلى الله عليه وسلم: «بُنيَ الإسلامُ على خمسٍ» (٢) فذكرَ هذه غير أنَّهُ قَدَّم الحجَّ على صومِ رمضان وكلاهما في الصحيحين."],"notes":["(١) رواه البخاري (٥٠، ٤٧٧٧)، ومسلم (الإيمان/١، ٥)، وغيرهما.","(٢) رواه البخاري (٤٥١٤)، ومسلم (الإيمان/١٩)، وغيرهما."],"media":{"yt":"tAsj1STIpBg"}},{"id":17,"title":"محلُّ الشهادتين من الدّين","paras":["س: ما محل الشهادتين من الدين؟","جـ: لا يدخلُ العبدُ في الدينِ إلا بهما، قال الله تعالى: {إِنَّمَا الْمُؤمِنُونَ الَّذِينَ آمَنُوا بِاللهِ وَرَسُولِهِ} [النور: ٦٢] وقال النبي صلى الله عليه وسلم: «أُمِرتُ أن أُقاتل الناس حتى يشهدوا أن لا إله إلا الله وأن محمداً عبدُهُ ورسولُهُ» (١) الحديث، وغير ذلك كثير."],"notes":["(١) رواه البخاري (٢٥، ١٣٩٩)، ومسلم (الإيمان/٣٢، ٣٣، ٣٤، ٣٥، ٣٧)، وغيرهما."],"media":{"yt":"bUxoVVUVZLg"}},{"id":18,"title":"دليل شهادة أن لا إله إلا الله","paras":["س: ما دليل شهادة أن لا إله إلا الله؟","جـ: قول الله تعالى: {شَهِدَ اللهُ أَنَّهُ لَا إِلَهَ إِلَّا هُوَ وَالْمَلَائِكَةُ وَأُولُو الْعِلْمِ قَائِمًا بِالْقِسْطِ لَا إِلَهَ إِلَّا هُوَ الْعَزِيزُ الْحَكِيمُ} [آل عمران: ١٨] وقوله تعالى: {فَاعْلَمْ أَنَّهُ لَا إِلَهَ إِلَّا اللهُ} [محمد: ١٩] وقوله تعالى: {وَمَا مِنْ إِلَهٍ إِلَّا اللهُ} [آل عمران: ٦٢] وقوله تعالى: {مَا اتَّخَذَ اللّهُ مِنْ وَلَدٍ وَمَا كَانَ مَعَهُ مِنْ إِلَهٍ} [المؤمنون: ٩١] الآيات، وقوله تعالى: {قُلْ لَوْ كَانَ مَعَهُ آلِهَةٌ كَمَا يَقُولُونَ إِذًا لَابْتَغَوْا إِلَى ذِي الْعَرْشِ سَبِيلًا} [الإسراء: ٤٢] الآيات، وغيرها."],"notes":[],"media":{"yt":"A_fjmfIFYqE"}}]}</script>
+<script>
+(() => {
+'use strict';
+const D = JSON.parse(document.getElementById('book').textContent);
+const DIG = '٠١٢٣٤٥٦٧٨٩';
+const ar = v => String(v).replace(/\d/g, d => DIG[d]).replace(/\./g, '٫');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const range = (a, b) => Array.from({length: b - a + 1}, (_, i) => a + i);
+const TITLE = id => D.titles[id - 1];
+const SEC = Object.fromEntries(D.demo.map(s => [s.id, s]));
+const FIRST = D.demo[0].id, LAST = D.demo[D.demo.length - 1].id;
+const dur = id => ({12: 452, 13: 268, 14: 391, 15: 380, 16: 517, 17: 436, 18: 603})[id] || 240 + (id * 97) % 420;
+const mb = id => dur(id) * 0.008;
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const I = (n, cls = '') => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const MARK = (cls = '') => `<svg class="mk ${cls}" aria-hidden="true"><use href="#mark"/></svg>`;
+const medal = (id, cls = '') => `<span class="medal ${cls}"><span>${ar(id)}</span></span>`;
+
+/* the outline */
+const idsMemo = new WeakMap();
+const idsOf = n => {
+  if (typeof n === 'number') return [n];
+  if (!idsMemo.has(n)) idsMemo.set(n, n.c ? n.c.flatMap(idsOf) : range(n.a, n.b));
+  return idsMemo.get(n);
+};
+const CRUMB = {};
+(function walk(nodes, trail) {
+  nodes.forEach(n => {
+    if (typeof n === 'number') { CRUMB[n] = trail; return; }
+    const t = [...trail, n.t];
+    if (n.c) walk(n.c, t); else range(n.a, n.b).forEach(id => { CRUMB[id] = t; });
+  });
+})(D.tree, []);
+function keysFor(id) {
+  const out = [];
+  (function rec(nodes, p) {
+    nodes.forEach((n, i) => {
+      if (typeof n === 'number') return;
+      const k = p + '.' + i;
+      if (idsOf(n).includes(id)) { out.push(k); if (n.c) rec(n.c, k); }
+    });
+  })(D.tree, 'r');
+  return out;
+}
+const TOP = D.tree.map((n, i) => ({n, key: 'r.' + i, ids: idsOf(n), title: typeof n === 'number' ? TITLE(n) : n.t}));
+
+/* search: harakat, tatweel and hamza forms don't matter */
+const DIAC = /[ً-ْٰـ]/;
+const MAP = {'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ٱ': 'ا', 'ة': 'ه', 'ى': 'ي', 'ئ': 'ي', 'ؤ': 'و'};
+function norm(s) {
+  let out = ''; const idx = [];
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (DIAC.test(c)) continue;
+    out += MAP[c] || c; idx.push(i);
+  }
+  return {out, idx};
+}
+function hl(s, q) {
+  const {out, idx} = norm(s); const at = out.indexOf(q);
+  if (at < 0) return null;
+  const a = idx[at]; let b = idx[at + q.length - 1] + 1;
+  while (b < s.length && DIAC.test(s[b])) b++;
+  return esc(s.slice(0, a)) + '<mark>' + esc(s.slice(a, b)) + '</mark>' + esc(s.slice(b));
+}
+
+/* state shared by every frame: one book, one player */
+const root = document.documentElement;
+const dark = root.dataset.theme === 'dark' || (root.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+const S = {
+  theme: dark ? 'night' : 'day', face: 'amiri', size: 3, cur: 15,
+  session: true, playId: 15, playing: false, pos: 134, rate: 1, autoNext: true, wifiOnly: true,
+  saved: new Set([7, 52, 131]), read: new Set(range(1, 14)), downloaded: new Set(range(1, 30)), dling: {},
+};
+
+const frames = [...document.querySelectorAll('[data-frame]')].map(el => ({
+  el, id: el.dataset.frame, app: el.classList.contains('app') ? el : el.querySelector('.app'),
+  stack: el.dataset.stack.split(' '),
+  st: {exp: new Set(keysFor(S.cur)), q: el.dataset.q || '', sheet: null, fn: null, video: false, toast: null},
+}));
+const frameOf = el => frames.find(f => f.el === el);
+
+/* the reading page */
+function fmt(p) {
+  return esc(p)
+    .replace(/\{([^}]*)\}(\s*\[([^\]]*)\])?/g, (m, q, r, ref) => `<span class="qr">﴿${q}﴾</span>${ref ? ` <span class="ref">${ref}</span>` : ''}`)
+    .replace(/«([^»]*)»/g, '<span class="gq">«</span>$1<span class="gq">»</span>')
+    .replace(/\s?\(([٠-٩]+)\)/g, (m, n) => `<button class="fn" data-act="fn" data-n="${n}" aria-label="الحاشية ${n}">${n}</button>`);
+}
+function qa(s) {
+  const blocks = [];
+  for (const p of s.paras) {
+    if (p.startsWith('س:')) blocks.push({k: 'q', ps: [p.slice(2).trim()]});
+    else if (p.startsWith('جـ:')) blocks.push({k: 'a', ps: [p.slice(3).trim()]});
+    else if (blocks.length) blocks[blocks.length - 1].ps.push(p);
+    else blocks.push({k: 'p', ps: [p]});
+  }
+  return blocks.map(b => `<div class="blk ${b.k}">${b.k === 'p' ? '' : `<span class="mkr" aria-label="${b.k === 'q' ? 'السؤال' : 'الجواب'}">${b.k === 'q' ? 'س' : 'جـ'}</span>`}<div class="bt">${b.ps.map(p => `<p>${fmt(p)}</p>`).join('')}</div></div>`).join('');
+}
+const noteParts = n => { const m = n.match(/^\(([٠-٩]+)\)\s*(.*)$/); return m ? [m[1], m[2]] : ['', n]; };
+function notes(s, f) {
+  if (!s.notes.length) return '';
+  return `<div class="notes">${s.notes.map(n => { const [k, t] = noteParts(n); return `<p class="note${f && f.st.sheet === 'fn' && f.st.fn === k ? ' hl' : ''}"><b>${k}</b><span>${esc(t)}</span></p>`; }).join('')}</div>`;
+}
+function pn(s) {
+  const cell = (id, lbl, cls) => (id < 1 || id > 212) ? '<span></span>' :
+    `<button class="pnb ${cls}" data-act="go" data-id="${id}"><span class="lbl">${cls === 'pv' ? I('chev-l', 'dir') + lbl : lbl + I('chev-r', 'dir')}</span><span class="t">${ar(id)} · ${esc(TITLE(id))}</span></button>`;
+  return `<nav class="pn" aria-label="التنقل بين الأسئلة">${cell(s.id - 1, 'السابق', 'pv')}${cell(s.id + 1, 'التالي', 'nx')}</nav>`;
+}
+function poster(s, f) {
+  if (f.st.video === 'loaded') return `<div class="poster loaded"><p class="pt">هنا يعمل مشغّل يوتيوب داخل التطبيق</p><a href="https://www.youtube.com/watch?v=${esc(s.media.yt)}" target="_blank" rel="noopener">افتح شرح السؤال ${ar(s.id)} على يوتيوب ${I('ext')}</a></div>`;
+  return `<div class="poster">${MARK('on-bind pmk')}<button class="pplay" data-act="play-video" aria-label="شغّل الفيديو">${I('play', 'dir')}</button><p class="pt">شرح السؤال ${ar(s.id)} مرئيًا</p><p class="ps">لا يتصل التطبيق بيوتيوب قبل أن تضغط تشغيل</p></div>`;
+}
+function readerBody(s, f, wide) {
+  const crumbs = (CRUMB[s.id] || []).map(esc).join('<i class="dm sep"></i>');
+  const mine = S.session && S.playId === s.id;
+  const label = mine ? (S.playing ? 'يُشغَّل الآن' : 'تابع الاستماع') : 'استمع للشرح';
+  return `${!wide && crumbs ? `<nav class="crumb">${crumbs}</nav>` : ''}
+    <header class="shd">${medal(s.id, 'lg')}<h1>${esc(s.title)}</h1></header>
+    <div class="exp"><button class="btn fill" data-act="listen">${I(mine && S.playing ? 'pause' : 'play', 'dir')}<span>${label}</span><span class="dur">${ar(mmss(dur(s.id)))}</span></button><button class="btn line${f.st.video ? ' on' : ''}" data-act="video" aria-expanded="${!!f.st.video}">${I('video')}<span>شاهد</span></button></div>
+    ${f.st.video ? poster(s, f) : ''}
+    <div class="qa">${qa(s)}</div>
+    ${notes(s, f)}
+    ${pn(s)}`;
+}
+
+/* shared pieces */
+const statusBar = bind => `<div class="sb${bind ? ' on-bind' : ''}"><span>٩:٤١</span><span class="sbi">${I('signal')}${I('wifi')}${I('battery', 'bat')}</span></div>`;
+const hb = bind => `<div class="hb${bind ? ' on-bind' : ''}"><i></i></div>`;
+const TABS = [['home', 'book', 'الفهرس'], ['saved', 'bookmark', 'المحفوظات'], ['downloads', 'download', 'التنزيلات'], ['settings', 'sliders', 'الإعدادات']];
+const tabs = on => `<nav class="tabs">${TABS.map(([v, ic, l]) => `<button class="tab${v === on ? ' on' : ''}" data-act="tab" data-v="${v}"${v === on ? ' aria-current="page"' : ''}>${I(ic)}<span>${l}</span></button>`).join('')}</nav>`;
+function mini() {
+  if (!S.session) return '';
+  const id = S.playId, d = dur(id);
+  return `<div class="mini on-bind"><button class="mini-main" data-act="open-player" aria-label="افتح المشغّل">${medal(id, 'on-bind')}<span class="mt"><span class="t1">${esc(TITLE(id))}</span><span class="t2">شرح الشيخ إبراهيم رفيق · <span data-bind="el">${ar(mmss(S.pos))}</span> من ${ar(mmss(d))}</span></span></button><button class="pp" data-act="pp" aria-label="${S.playing ? 'إيقاف مؤقت' : 'تشغيل'}">${I(S.playing ? 'pause' : 'play', 'dir')}</button><span class="mbar"><i data-bind="bar" style="width:${S.pos / d * 100}%"></i></span></div>`;
+}
+const toast = f => f.st.toast ? `<div class="toast" role="status">${f.st.toast}</div>` : '';
+function aaPanel() {
+  const th = [['day', 'نهاري'], ['sepia', 'ورقي'], ['night', 'ليلي']];
+  return `<div class="sh-h"><h3>إعدادات القراءة</h3><button class="ibtn" data-act="close-sheet" aria-label="إغلاق">${I('x')}</button></div>
+  <div class="aa-g"><h4>المظهر</h4><div class="themes">${th.map(([v, l]) => `<button class="thm" data-act="set-theme" data-v="${v}" aria-pressed="${S.theme === v}"><span class="swt app t-${v}">ع</span><span>${l}</span></button>`).join('')}</div></div>
+  <div class="aa-g"><h4>حجم الخط</h4><div class="size"><button data-act="size" data-v="-1" aria-label="أصغر"${S.size <= 1 ? ' disabled' : ''}><span style="font-size:14px">أ</span></button><span class="dots">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= S.size ? 'on' : ''}"></i>`).join('')}</span><button data-act="size" data-v="1" aria-label="أكبر"${S.size >= 5 ? ' disabled' : ''}><span style="font-size:22px">أ</span></button></div></div>
+  <div class="aa-g"><h4>خط القراءة</h4><div class="faces"><button data-act="set-face" data-v="amiri" aria-pressed="${S.face === 'amiri'}" style="font-family:var(--f-amiri)">أميري<small>بسم الله الرحمن الرحيم</small></button><button data-act="set-face" data-v="naskh" aria-pressed="${S.face === 'naskh'}" style="font-family:var(--f-naskh)">نسخ<small>بسم الله الرحمن الرحيم</small></button></div></div>`;
+}
+function sheet(f) {
+  if (!f.st.sheet) return '';
+  let body = '', label = '';
+  if (f.st.sheet === 'fn') {
+    const s = SEC[S.cur]; const n = s.notes.find(x => noteParts(x)[0] === f.st.fn);
+    label = 'الحاشية ' + f.st.fn;
+    body = `<div class="sh-h">${medal(f.st.fn, 'sm')}<h3>الحاشية</h3><button class="ibtn" data-act="close-sheet" aria-label="إغلاق">${I('x')}</button></div><p class="sh-note">${esc(n ? noteParts(n)[1] : '')}</p>`;
+  } else { label = 'إعدادات القراءة'; body = aaPanel(); }
+  return `<div class="scrim" data-act="close-sheet"></div><div class="sheet" role="dialog" aria-label="${label}"><span class="grab"></span>${body}</div>`;
+}
+function tree(nodes, path, depth, f) {
+  return nodes.map((n, i) => {
+    if (typeof n === 'number') return secRow(n);
+    const key = path + '.' + i, ids = idsOf(n), open = f.st.exp.has(key);
+    const read = ids.filter(id => S.read.has(id)).length;
+    const span = ids.length > 1 ? `${ar(ids[0])}–${ar(ids[ids.length - 1])}` : ar(ids[0]);
+    const kids = open ? `<div class="kids">${n.c ? tree(n.c, key, depth + 1, f) : range(n.a, n.b).map(secRow).join('')}</div>` : '';
+    return `<div class="g ${depth ? 'dn' : 'd0'}"><button class="grp" data-act="toggle" data-key="${key}" aria-expanded="${open}"><span class="gt">${esc(n.t)}</span><span class="gm">${span}</span>${I('chev-d')}<span class="gbar"><i style="width:${read / ids.length * 100}%"></i></span></button>${kids}</div>`;
+  }).join('');
+}
+function secRow(id) {
+  const cur = id === S.cur, read = S.read.has(id);
+  return `<button class="row${cur ? ' cur' : ''}" data-act="open" data-id="${id}"${cur ? ' aria-current="true"' : ''}><span class="n">${ar(id)}</span><span>${esc(TITLE(id))}</span><i class="dm${read ? ' on' : ''}${cur ? ' ring' : ''}"></i></button>`;
+}
+function results(q) {
+  const nq = norm(q.trim()).out;
+  if (nq.length < 2) return `<div class="hint"><p>اكتب كلمة من عنوان أو سؤال، ولا يهمّ التشكيل ولا صور الهمزة.</p><div class="chipset">${['الشفاعة', 'القدر', 'الصراط', 'التوبة', 'السحر'].map(w => `<button class="chip" data-act="q" data-v="${w}">${w}</button>`).join('')}</div></div>`;
+  const T = [], Q = [], seen = new Set();
+  D.titles.forEach((t, i) => { const h = hl(t, nq); if (h) { T.push({id: i + 1, h}); seen.add(i + 1); } });
+  D.qs.forEach((qs, i) => qs.forEach(x => { const h = !seen.has(i + 1) && hl(x, nq); if (h) Q.push({id: i + 1, h}); }));
+  if (!T.length && !Q.length) return `<div class="hint"><p>لا نتائج لـ«${esc(q.trim())}». جرّب كلمة أخرى أو جزءًا منها.</p></div>`;
+  return (T.length ? `<div class="rs-h">في العناوين <span>${ar(T.length)}</span></div>${T.map(r => `<button class="rrow" data-act="open" data-id="${r.id}"><span class="n">${ar(r.id)}</span><span class="rt"><span>${r.h}</span></span></button>`).join('')}` : '')
+    + (Q.length ? `<div class="rs-h">في الأسئلة <span>${ar(Q.length)}</span></div>${Q.map(r => `<button class="rrow" data-act="open" data-id="${r.id}"><span class="n">${ar(r.id)}</span><span class="rt"><small>${esc(TITLE(r.id))}</small><span>${r.h}</span></span></button>`).join('')}` : '');
+}
+
+/* views */
+const BACK = {home: 'الفهرس', search: 'البحث', saved: 'المحفوظات', downloads: 'التنزيلات', settings: 'الإعدادات', reader: 'السؤال'};
+const V = {
+  home(f) {
+    return statusBar(true) + `<div class="scroll" data-sc="main">
+      <header class="cover on-bind"><span class="fr"><i></i><i></i><i></i><i></i></span>${MARK()}
+        <div class="wm"><b>الإسلام</b><span>في ٢٠٠ سؤال وجواب</span></div>
+        <p class="by">أعلام السنة المنشورة لاعتقاد الطائفة الناجية المنصورة، للشيخ حافظ بن أحمد الحكمي، بشرح الشيخ إبراهيم رفيق</p></header>
+      <div class="cont"><div class="cont-h"><span>تابع من حيث توقفت</span><span>قرأت ${ar(S.read.size)} من ٢١٢</span></div>
+        <button class="cont-row" data-act="open" data-id="${S.cur}">${medal(S.cur)}<span class="ct">${esc(TITLE(S.cur))}</span>${I('chev-r', 'dir')}</button>
+        <div class="meter"><i style="width:${S.read.size / 212 * 100}%"></i></div></div>
+      <button class="sfield as-btn" data-act="go-search">${I('search')}<span>ابحث في الكتاب</span></button>
+      <div class="toc-h"><span>الفهرس</span><span class="legend"><i class="dm on"></i>قرأته<i class="dm ring"></i>أنت هنا<i class="dm"></i>لم تقرأه</span></div>
+      <div class="toc">${tree(D.tree, 'r', 0, f)}</div></div>` + mini() + toast(f) + tabs('home') + hb();
+  },
+  search(f) {
+    return statusBar() + `<div class="stop"><label class="sfield">${I('search')}<input type="search" value="${esc(f.st.q)}" placeholder="ابحث في الكتاب" autocomplete="off" enterkeyhint="search" aria-label="ابحث في الكتاب"></label><button class="cancel" data-act="back">إلغاء</button></div>
+      <div class="scroll" data-sc="main"><div class="results">${results(f.st.q)}</div></div>` + mini() + toast(f) + hb();
+  },
+  reader(f) {
+    const s = SEC[S.cur], saved = S.saved.has(s.id), prev = f.stack[f.stack.length - 2];
+    return statusBar() + `<div class="top"><button class="back" data-act="back">${I('chev-l', 'dir')}<span>${BACK[prev] || 'الفهرس'}</span></button><span class="ctr">${ar(s.id)} من ٢١٢</span>
+      <button class="ibtn" data-act="aa" aria-label="إعدادات القراءة"><span class="aa">أ<small>أ</small></span></button>
+      <button class="ibtn${saved ? ' on' : ''}" data-act="save" aria-label="${saved ? 'أزل من المحفوظات' : 'احفظ'}" aria-pressed="${saved}">${I(saved ? 'bookmark-f' : 'bookmark')}</button>
+      <button class="ibtn" data-act="share" aria-label="شارك">${I('share')}</button></div>
+      <div class="prog"><i style="width:${s.id / 212 * 100}%"></i></div>
+      <div class="scroll" data-sc="page"><article class="page" data-swipe>${readerBody(s, f)}</article></div>` + mini() + sheet(f) + toast(f) + hb();
+  },
+  player(f) {
+    const id = S.playId, d = dur(id), p = S.pos / d * 100, has = S.downloaded.has(id);
+    return statusBar(true) + `<div class="pl on-bind">
+      <div class="pl-top"><button class="ibtn" data-act="back" aria-label="أغلق المشغّل">${I('chev-d')}</button><span>شرح الشيخ إبراهيم رفيق</span><button class="ibtn" data-act="open" data-id="${id}" aria-label="اقرأ السؤال">${I('book')}</button></div>
+      <div class="artw"><span class="fr"><i></i><i></i><i></i><i></i></span>${MARK()}${medal(id, 'on-bind lg')}<span class="aw">الإسلام في ٢٠٠ سؤال وجواب</span></div>
+      <div class="pl-meta"><h2>${esc(TITLE(id))}</h2><p>السؤال ${ar(id)} · ${esc((CRUMB[id] || []).slice(-1)[0] || '')}</p></div>
+      <div class="scrub"><div class="track"><i data-bind="bar" style="width:${p}%"></i><b data-bind="knob" style="inset-inline-start:${p}%"></b></div><div class="times"><span data-bind="el">${ar(mmss(S.pos))}</span><span>${ar(mmss(d))}</span></div></div>
+      <div class="ctl"><button data-act="pq" aria-label="الشرح السابق"${SEC[id - 1] ? '' : ' disabled'}>${I('prev', 'dir')}</button><button class="skip" data-act="skip" data-v="-15" aria-label="رجوع ١٥ ثانية">${I('back15', 'dir')}<span>١٥</span></button><button class="big" data-act="pp" aria-label="${S.playing ? 'إيقاف مؤقت' : 'تشغيل'}">${I(S.playing ? 'pause' : 'play', 'dir')}</button><button class="skip" data-act="skip" data-v="15" aria-label="تقديم ١٥ ثانية">${I('fwd15', 'dir')}<span>١٥</span></button><button data-act="nq" aria-label="الشرح التالي"${SEC[id + 1] ? '' : ' disabled'}>${I('next', 'dir')}</button></div>
+      <div class="speed"><span>السرعة</span>${[1, 1.25, 1.5, 2].map(r => `<button data-act="rate" data-v="${r}" aria-pressed="${S.rate === r}">${ar(r)}×</button>`).join('')}</div>
+      <div class="pl-rows"><button class="plr" data-act="autonext" aria-pressed="${S.autoNext}"><span>${I('queue')}تابع إلى شرح السؤال التالي</span><span class="sw${S.autoNext ? ' on' : ''}"><i></i></span></button>
+        <button class="plr" data-act="dl-one" data-id="${id}"><span>${I(has ? 'check' : 'download')}${has ? 'على الجهاز، يعمل دون اتصال' : 'نزّل للاستماع دون اتصال'}</span><span class="sz">${ar(mb(id).toFixed(1))} م.ب</span></button></div>
+      </div>` + toast(f) + hb(true);
+  },
+  downloads(f) {
+    const n = S.downloaded.size, used = [...S.downloaded].reduce((a, id) => a + mb(id), 0), all = range(1, 212).reduce((a, id) => a + mb(id), 0);
+    const anyDl = Object.keys(S.dling).length;
+    return statusBar() + `<div class="scroll" data-sc="main"><h1 class="vt">التنزيلات</h1>
+      <div class="card"><div class="big-n">${ar(n)}<small>من ٢١٢ شرحًا على الجهاز</small></div><div class="meter"><i style="width:${n / 212 * 100}%"></i></div>
+        <p class="sub">تشغل ${ar(Math.round(used))} م.ب، والشروح كلها نحو ${ar(Math.round(all))} م.ب</p>
+        ${n < 212 ? `<button class="btn fill wide" data-act="dl-all"${anyDl ? ' disabled' : ''}>${I('download')}<span>نزّل كل الشروح</span></button>` : `<button class="btn line wide" data-act="rm-all">${I('trash')}<span>أزل الشروح كلها من الجهاز</span></button>`}</div>
+      <button class="lrow" data-act="wifi" aria-pressed="${S.wifiOnly}">${I('wifi-dl')}<span class="lt">التنزيل عبر Wi‑Fi فقط<small>لا تُستهلك باقة الجوال</small></span><span class="sw paper${S.wifiOnly ? ' on' : ''}"><i></i></span></button>
+      <div class="grp-h">حسب الأبواب</div>
+      ${TOP.map(t => {
+        const have = t.ids.filter(id => S.downloaded.has(id)).length, p = S.dling[t.key];
+        const pct = p != null ? p : have / t.ids.length * 100, done = have === t.ids.length;
+        return `<button class="lrow" data-act="dl" data-key="${t.key}" aria-label="${done ? 'أزل' : 'نزّل'} ${esc(t.title)}"><span class="lt">${esc(t.title)}<small>${p != null ? 'يُنزَّل…' : `${ar(have)} من ${ar(t.ids.length)} · ${ar(t.ids.reduce((a, id) => a + mb(id), 0).toFixed(0))} م.ب`}</small></span><span class="dlr" style="--p:${pct}">${done ? I('check') : p != null ? '' : I('download')}</span></button>`;
+      }).join('')}
+      <p class="hint" style="padding-top:14px">يُشغَّل الشرح من الجهاز متى كان منزّلًا، ولا تُرسل التنزيلات شيئًا عنك إلى أحد.</p></div>` + mini() + toast(f) + tabs('downloads') + hb();
+  },
+  saved(f) {
+    const ids = [...S.saved].sort((a, b) => a - b), hist = [S.cur, ...[...S.read].sort((a, b) => b - a)].slice(0, 4);
+    const row = id => `<button class="lrow" data-act="open" data-id="${id}">${medal(id, 'sm')}<span class="lt">${esc(TITLE(id))}<small>${esc((CRUMB[id] || []).slice(-1)[0] || 'الكتاب')}</small></span>${I('chev-r', 'dir')}</button>`;
+    return statusBar() + `<div class="scroll" data-sc="main"><h1 class="vt">المحفوظات</h1>
+      ${ids.length ? ids.map(row).join('') : '<p class="hint">احفظ سؤالًا بزر الحفظ أعلى صفحته ليظهر هنا.</p>'}
+      <div class="grp-h">آخر ما قرأت</div>${hist.map(row).join('')}</div>` + mini() + toast(f) + tabs('saved') + hb();
+  },
+  settings(f) {
+    const th = [['day', 'نهاري'], ['sepia', 'ورقي'], ['night', 'ليلي']];
+    const link = l => `<button class="lrow" data-act="toast" data-v="${l}: صفحة من صفحات الموقع"><span class="lt">${l}</span>${I('chev-r', 'dir')}</button>`;
+    return statusBar() + `<div class="scroll" data-sc="main"><h1 class="vt">الإعدادات</h1>
+      <div class="grp-h">المظهر</div><div class="seg-in">${th.map(([v, l]) => `<button data-act="set-theme" data-v="${v}" aria-pressed="${S.theme === v}">${l}</button>`).join('')}</div>
+      <div class="grp-h">خط القراءة</div><div class="seg-in two"><button data-act="set-face" data-v="amiri" aria-pressed="${S.face === 'amiri'}" style="font-family:var(--f-amiri); font-size:15px">أميري</button><button data-act="set-face" data-v="naskh" aria-pressed="${S.face === 'naskh'}" style="font-family:var(--f-naskh); font-size:15px">نسخ</button></div>
+      <div class="grp-h">حجم الخط</div><div class="seg-in" style="grid-template-columns:repeat(5,1fr)">${[1, 2, 3, 4, 5].map(i => `<button data-act="set-size" data-v="${i}" aria-pressed="${S.size === i}" style="font-size:${10 + i * 2}px">أ</button>`).join('')}</div>
+      <div class="grp-h">الاستماع</div>
+      <button class="lrow" data-act="autonext" aria-pressed="${S.autoNext}"><span class="lt">تابع إلى شرح السؤال التالي</span><span class="sw paper${S.autoNext ? ' on' : ''}"><i></i></span></button>
+      <div class="grp-h">عن التطبيق</div>${['عن التطبيق', 'سياسة الخصوصية', 'شروط الاستخدام', 'الدعم والتواصل'].map(link).join('')}
+      <p class="ver">الإصدار ٢٫٠٫٠</p></div>` + mini() + toast(f) + tabs('settings') + hb();
+  },
+  wide(f) {
+    const s = SEC[S.cur], saved = S.saved.has(s.id), id = S.playId, d = dur(id), p = S.pos / d * 100;
+    const crumbs = (CRUMB[s.id] || []).map(esc).join('<i class="dm sep"></i>');
+    return `<aside class="side"><div class="side-h on-bind"><span class="fr"><i></i><i></i><i></i><i></i></span>${MARK()}<div class="wm"><b>الإسلام</b><span>في ٢٠٠ سؤال وجواب</span></div></div>
+      <label class="sfield">${I('search')}<input type="search" value="${esc(f.st.q)}" placeholder="ابحث في الكتاب" autocomplete="off" aria-label="ابحث في الكتاب"><kbd>/</kbd></label>
+      <div class="side-meta"><span>الفهرس</span><span>قرأت ${ar(S.read.size)} من ٢١٢</span></div>
+      <div class="scroll" data-sc="toc"><div class="side-list">${f.st.q.trim() ? `<div class="results">${results(f.st.q)}</div>` : `<div class="toc">${tree(D.tree, 'r', 0, f)}</div>`}</div></div></aside>
+      <main class="wmain"><div class="wtop"><nav class="crumb">${crumbs}</nav><span class="ctr">${ar(s.id)} من ٢١٢</span>
+        <button class="ibtn" data-act="aa" aria-label="إعدادات القراءة"><span class="aa">أ<small>أ</small></span></button>
+        <button class="ibtn${saved ? ' on' : ''}" data-act="save" aria-pressed="${saved}" aria-label="احفظ">${I(saved ? 'bookmark-f' : 'bookmark')}</button>
+        <button class="ibtn" data-act="share" aria-label="شارك">${I('share')}</button></div>
+      <div class="scroll" data-sc="page"><article class="page">${readerBody(s, f, true)}</article></div>
+      ${S.session ? `<div class="wbar on-bind"><button class="wb-meta" data-act="open" data-id="${id}">${medal(id, 'on-bind')}<span><b>${esc(TITLE(id))}</b><small>شرح الشيخ إبراهيم رفيق</small></span></button>
+        <div class="wb-ctl"><button data-act="pq" aria-label="الشرح السابق"${SEC[id - 1] ? '' : ' disabled'}>${I('prev', 'dir')}</button><button class="skip" data-act="skip" data-v="-15" aria-label="رجوع ١٥ ثانية">${I('back15', 'dir')}<span>١٥</span></button><button class="pp" data-act="pp" aria-label="${S.playing ? 'إيقاف مؤقت' : 'تشغيل'}">${I(S.playing ? 'pause' : 'play', 'dir')}</button><button class="skip" data-act="skip" data-v="15" aria-label="تقديم ١٥ ثانية">${I('fwd15', 'dir')}<span>١٥</span></button><button data-act="nq" aria-label="الشرح التالي"${SEC[id + 1] ? '' : ' disabled'}>${I('next', 'dir')}</button></div>
+        <div class="wb-scrub"><span data-bind="el">${ar(mmss(S.pos))}</span><div class="track"><i data-bind="bar" style="width:${p}%"></i><b data-bind="knob" style="inset-inline-start:${p}%"></b></div><span>${ar(mmss(d))}</span></div>
+        <button class="wb-rate" data-act="cycle-rate" aria-label="سرعة التشغيل">${ar(S.rate)}×</button></div>` : ''}
+      ${sheet(f)}${toast(f)}</main>`;
+  },
+};
+
+/* rendering keeps each frame's scroll, except a page that moved to another question */
+function render(f) {
+  const view = f.stack[f.stack.length - 1];
+  const kept = {};
+  f.app.querySelectorAll('[data-sc]').forEach(el => { kept[el.dataset.sc] = el.scrollTop; });
+  const cls = f.id === 'wide' ? 'app wide' : 'app screen';
+  f.app.className = `${cls} t-${S.theme} face-${S.face} sz-${S.size}`;
+  f.app.innerHTML = V[view](f);
+  if (f.lastView === view) {
+    f.app.querySelectorAll('[data-sc]').forEach(el => {
+      const k = el.dataset.sc;
+      if (k in kept && !(k === 'page' && f.lastCur !== S.cur)) el.scrollTop = kept[k];
+    });
+  }
+  f.lastView = view; f.lastCur = S.cur;
+}
+function renderAll() { frames.forEach(render); paintDoc(); }
+
+function paintDoc() {
+  document.querySelectorAll('.controls [data-ctl] button').forEach(b => {
+    const ctl = b.parentElement.dataset.ctl;
+    if (ctl === 'size') b.disabled = (b.dataset.v === '-1' && S.size <= 1) || (b.dataset.v === '1' && S.size >= 5);
+    else b.setAttribute('aria-pressed', String(S[ctl] === b.dataset.v));
+  });
+  const spec = document.getElementById('specimen');
+  spec.className = `spec-page app t-${S.theme} face-${S.face} sz-${S.size}`;
+  document.querySelectorAll('[data-theme-card]').forEach(c => { c.classList.toggle('face-naskh', S.face === 'naskh'); });
+  document.querySelectorAll('.spec-tone').forEach(c => { c.classList.remove('t-day', 't-sepia', 't-night'); c.classList.add('t-' + S.theme); });
+}
+
+/* the doc's static pieces */
+(function staticPieces() {
+  const s14 = D.titles[13];
+  document.querySelectorAll('[data-theme-card]').forEach(card => {
+    card.querySelector('.tc-page').innerHTML = `<h4 class="tc-title">${esc(s14)}</h4>
+      <p class="q"><span class="mkr">س</span>ما معنى الإسلام؟</p>
+      <p><span class="mkr">جـ</span>${fmt('معناه الاستسلام لله بالتوحيد، والانقياد له بالطاعة، والخلوص من الشرك، قال الله تعالى: {وَمَنْ أَحْسَنُ دِينًا مِمَّنْ أَسْلَمَ وَجْهَهُ للهِ} [النساء: ١٢٥]')}</p>`;
+    const cs = getComputedStyle(card);
+    const chip = (name, v) => { const val = cs.getPropertyValue(v).trim(); return `<span class="chip-c"><i style="background:${val}"></i><span>${name} <code>${val}</code></span></span>`; };
+    card.querySelector('.chips').innerHTML = chip('Page', '--page') + chip('Ink', '--ink') + chip('Quran', '--quran') + chip('Ornament', '--gilt') + chip('Cover', '--bind') + chip('Controls', '--brand');
+  });
+  const s = SEC[15];
+  document.getElementById('specimen').innerHTML = `<div class="page" style="padding:0"><nav class="crumb">${(CRUMB[15] || []).map(esc).join('<i class="dm sep"></i>')}</nav><header class="shd">${medal(15, 'lg')}<h1>${esc(s.title)}</h1></header><div class="qa">${qa(s)}</div>${notes(s)}</div>`;
+})();
+
+/* the player clock (simulated) */
+function paintTime() {
+  const d = dur(S.playId), p = Math.min(100, S.pos / d * 100);
+  document.querySelectorAll('[data-bind="bar"]').forEach(i => { i.style.width = p + '%'; });
+  document.querySelectorAll('[data-bind="knob"]').forEach(b => { b.style.insetInlineStart = p + '%'; });
+  document.querySelectorAll('[data-bind="el"]').forEach(s => { s.textContent = ar(mmss(S.pos)); });
+}
+setInterval(() => {
+  if (!S.playing) return;
+  S.pos += 0.25 * S.rate;
+  if (S.pos >= dur(S.playId)) {
+    if (S.autoNext && SEC[S.playId + 1]) { S.playId++; S.pos = 0; }
+    else { S.playing = false; S.pos = 0; }
+    renderAll(); return;
+  }
+  paintTime();
+}, 250);
+
+function showToast(f, msg) {
+  f.st.toast = msg; render(f);
+  clearTimeout(f.tt); f.tt = setTimeout(() => { f.st.toast = null; render(f); }, 2000);
+}
+function goTo(f, id, fromNav) {
+  if (!SEC[id]) { showToast(f, `يفتح هذا النموذج الأسئلة ${ar(FIRST)}–${ar(LAST)} فقط`); return false; }
+  if (fromNav && id > S.cur) S.read.add(S.cur);
+  S.cur = id;
+  frames.forEach(g => { g.st.video = false; if (g.st.sheet === 'fn') g.st.sheet = null; keysFor(id).forEach(k => g.st.exp.add(k)); });
+  return true;
+}
+function openReader(f, id) {
+  if (!goTo(f, id)) return;
+  if (f.id !== 'wide') {
+    const at = f.stack.indexOf('reader');
+    if (at >= 0) f.stack = f.stack.slice(0, at + 1); else f.stack.push('reader');
+  }
+  renderAll();
+}
+function startDownload(f, key, ids) {
+  S.dling[key] = 0; render(f);
+  const t = setInterval(() => {
+    S.dling[key] += 12.5;
+    if (S.dling[key] >= 100) { clearInterval(t); delete S.dling[key]; ids.forEach(id => S.downloaded.add(id)); renderAll(); }
+    else render(f);
+  }, 180);
+}
+
+const ACT = {
+  open: (f, b) => openReader(f, +b.dataset.id),
+  go: (f, b) => { if (goTo(f, +b.dataset.id, true)) renderAll(); },
+  back: f => { if (f.stack.length > 1) f.stack.pop(); f.st.sheet = null; render(f); },
+  tab: (f, b) => { f.stack = [b.dataset.v]; render(f); },
+  'go-search': f => { f.stack.push('search'); render(f); const i = f.app.querySelector('input'); if (i) i.focus(); },
+  q: (f, b) => { f.st.q = b.dataset.v; render(f); },
+  toggle: (f, b) => { const k = b.dataset.key; f.st.exp.has(k) ? f.st.exp.delete(k) : f.st.exp.add(k); render(f); },
+  fn: (f, b) => { f.st.sheet = 'fn'; f.st.fn = b.dataset.n; render(f); },
+  aa: f => { f.st.sheet = 'aa'; render(f); },
+  'close-sheet': f => { f.st.sheet = null; render(f); },
+  'set-theme': (f, b) => { S.theme = b.dataset.v; renderAll(); },
+  'set-face': (f, b) => { S.face = b.dataset.v; renderAll(); },
+  'set-size': (f, b) => { S.size = +b.dataset.v; renderAll(); },
+  size: (f, b) => { S.size = Math.max(1, Math.min(5, S.size + +b.dataset.v)); renderAll(); },
+  listen: () => {
+    if (S.session && S.playId === S.cur) S.playing = !S.playing;
+    else { S.session = true; S.playId = S.cur; S.pos = 0; S.playing = true; }
+    renderAll();
+  },
+  pp: () => { S.playing = !S.playing; renderAll(); },
+  'open-player': f => { if (f.id === 'wide') return; f.stack.push('player'); render(f); },
+  skip: (f, b) => { S.pos = Math.max(0, Math.min(dur(S.playId) - 1, S.pos + +b.dataset.v)); paintTime(); },
+  pq: () => { if (SEC[S.playId - 1]) { S.playId--; S.pos = 0; renderAll(); } },
+  nq: () => { if (SEC[S.playId + 1]) { S.playId++; S.pos = 0; renderAll(); } },
+  rate: (f, b) => { S.rate = +b.dataset.v; renderAll(); },
+  'cycle-rate': () => { const r = [1, 1.25, 1.5, 2]; S.rate = r[(r.indexOf(S.rate) + 1) % r.length]; renderAll(); },
+  autonext: () => { S.autoNext = !S.autoNext; renderAll(); },
+  wifi: () => { S.wifiOnly = !S.wifiOnly; renderAll(); },
+  video: f => { f.st.video = f.st.video ? false : 'poster'; render(f); },
+  'play-video': f => { f.st.video = 'loaded'; render(f); },
+  save: f => { const had = S.saved.has(S.cur); had ? S.saved.delete(S.cur) : S.saved.add(S.cur); renderAll(); showToast(f, had ? 'أُزيل من المحفوظات' : 'حُفظ في المحفوظات'); },
+  share: f => showToast(f, `يُشارَك الرابط: islam200qa.ieasybooks.com/${S.cur}`),
+  toast: (f, b) => showToast(f, b.dataset.v),
+  'dl-one': (f, b) => { const id = +b.dataset.id; if (S.downloaded.has(id)) { S.downloaded.delete(id); renderAll(); showToast(f, 'أُزيل الشرح من الجهاز'); } else startDownload(f, 'one-' + id, [id]); },
+  dl: (f, b) => {
+    const t = TOP.find(x => x.key === b.dataset.key); if (!t || S.dling[t.key] != null) return;
+    if (t.ids.every(id => S.downloaded.has(id))) { t.ids.forEach(id => S.downloaded.delete(id)); renderAll(); showToast(f, `أُزيلت شروح «${t.title}» من الجهاز`); }
+    else startDownload(f, t.key, t.ids);
+  },
+  'dl-all': f => startDownload(f, 'all', range(1, 212)),
+  'rm-all': f => { S.downloaded.clear(); renderAll(); showToast(f, 'أُزيلت الشروح كلها من الجهاز'); },
+};
+
+document.addEventListener('click', e => {
+  const ctl = e.target.closest('.controls [data-ctl] button');
+  if (ctl) {
+    const k = ctl.parentElement.dataset.ctl;
+    if (k === 'size') S.size = Math.max(1, Math.min(5, S.size + +ctl.dataset.v)); else S[k] = ctl.dataset.v;
+    renderAll(); return;
+  }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const f = frameOf(b.closest('[data-frame]')); if (!f) return;
+  const fn = ACT[b.dataset.act]; if (fn) { e.preventDefault(); fn(f, b); }
+});
+document.addEventListener('input', e => {
+  if (!e.target.matches('[data-frame] .sfield input')) return;
+  const f = frameOf(e.target.closest('[data-frame]')); f.st.q = e.target.value;
+  if (f.id === 'wide') { const list = f.app.querySelector('.side-list'); list.innerHTML = f.st.q.trim() ? `<div class="results">${results(f.st.q)}</div>` : `<div class="toc">${tree(D.tree, 'r', 0, f)}</div>`; }
+  else f.app.querySelector('.results').innerHTML = results(f.st.q);
+});
+/* swipe between questions: towards the start (right) for the next one, as in an Arabic book */
+let sw = null;
+document.addEventListener('pointerdown', e => { const pg = e.target.closest('[data-swipe]'); if (pg && !e.target.closest('button, a')) sw = {x: e.clientX, y: e.clientY, f: frameOf(pg.closest('[data-frame]'))}; });
+document.addEventListener('pointerup', e => {
+  if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y, f = sw.f; sw = null;
+  if (Math.abs(dx) > 60 && Math.abs(dy) < 50 && f) { if (goTo(f, S.cur + (dx > 0 ? 1 : -1), true)) renderAll(); }
+});
+
+function fitWide() {
+  document.querySelectorAll('.wide-host').forEach(h => {
+    const k = Math.min(1, h.clientWidth / 1180);
+    h.querySelector('.wide-stage').style.transform = `scale(${k})`;
+    h.style.height = 740 * k + 'px';
+  });
+}
+addEventListener('resize', fitWide);
+new MutationObserver(() => { const dk = root.dataset.theme; if (dk === 'dark' || dk === 'light') { S.theme = dk === 'dark' ? 'night' : 'day'; renderAll(); } }).observe(root, {attributes: true, attributeFilter: ['data-theme']});
+
+renderAll(); fitWide();
+const wide = frames.find(f => f.id === 'wide');
+const cur = wide && wide.app.querySelector('.side .row.cur'), sc = wide && wide.app.querySelector('[data-sc="toc"]');
+if (cur && sc) sc.scrollTop = cur.offsetTop - sc.clientHeight / 2;
+})();
+</script>
+</html>

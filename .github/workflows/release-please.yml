@@ -1,7 +1,7 @@
 name: Release please
 
 # On each push to main, release-please keeps a release pull request open with
-# the app's next version (pubspec.yaml) and changelog, from the Conventional
+# the app's next version (apps/app/package.json) and changelog, from the Conventional
 # Commits since its last release. Merging it tags the app (v<version>) and
 # creates its GitHub release. This workflow runs every check (check.yml) on
 # the pushed commit, marks it with a "Checks" status saying how they ended,
@@ -57,8 +57,8 @@ jobs:
       contents: write
       pull-requests: write
     outputs:
-      app: ${{ steps.release.outputs.release_created }}
-      app-tag: ${{ steps.release.outputs.tag_name }}
+      app: ${{ steps.release.outputs['apps/app--release_created'] }}
+      app-tag: ${{ steps.release.outputs['apps/app--tag_name'] }}
       app-sha: ${{ steps.app.outputs.sha }}
       app-apart: ${{ steps.app.outputs.apart }}
     steps:
@@ -69,9 +69,9 @@ jobs:
       # release pull request's merge that an earlier run didn't.
       - name: Pick the app's commit
         id: app
-        if: steps.release.outputs.release_created == 'true'
+        if: steps.release.outputs['apps/app--release_created'] == 'true'
         env:
-          APP_SHA: ${{ steps.release.outputs.sha }}
+          APP_SHA: ${{ steps.release.outputs['apps/app--sha'] }}
         run: |
           if ! [[ $APP_SHA =~ ^[0-9a-f]{40}$ ]]; then
             echo "::error::release-please tagged the app without a full commit SHA ($APP_SHA)."
@@ -88,9 +88,9 @@ jobs:
 
   # The checks GitHub starts on GITHUB_TOKEN's pull requests wait for someone
   # to approve them, and the release pull request needs none: its merge is
-  # checked on main before anything ships. So this job checks that the version
-  # it brings can be released (its store release notes), as the "Release
-  # check" status.
+  # checked on main before anything ships. So this job keeps its bun.lock in
+  # step with the app's version and checks that the version it brings can be
+  # released (its store release notes), as the "Release check" status.
   release-pr:
     name: Release pull request
     needs: release-please
@@ -100,7 +100,7 @@ jobs:
       group: release-please-pr
       cancel-in-progress: false
     permissions:
-      contents: read
+      contents: write
       pull-requests: read
       statuses: write
     env:
@@ -115,11 +115,26 @@ jobs:
         if: steps.pr.outputs.number
         with:
           ref: ${{ steps.pr.outputs.branch }}
-          persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         if: steps.pr.outputs.number
         with:
           bun-version: 1.4.4
+      # Resolves the lockfile only: no packages are installed and no package
+      # scripts run.
+      - name: Update bun.lock
+        if: steps.pr.outputs.number
+        env:
+          BRANCH: ${{ steps.pr.outputs.branch }}
+        run: |
+          bun install --lockfile-only --ignore-scripts
+          if git diff --quiet -- bun.lock; then
+            echo "bun.lock already has the release's version."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --quiet -m "chore: update bun.lock to the release's version" -- bun.lock
+            git push --quiet origin "HEAD:$BRANCH"
+          fi
       # The release check comes from ieasybooks/release, pinned in bun.lock;
       # nothing else is needed, so no lifecycle scripts run.
       - name: Install the release tool
@@ -133,14 +148,14 @@ jobs:
           head=$(git rev-parse HEAD)
           git fetch --quiet --depth=1 origin "$GITHUB_SHA"
           git checkout --quiet "$GITHUB_SHA"
-          released=$(sed -n 's/^version: *//p' pubspec.yaml)
-          git checkout --quiet "$head" -- pubspec.yaml
-          version=$(sed -n 's/^version: *//p' pubspec.yaml)
+          released=$(jq -r .version apps/app/package.json)
+          git checkout --quiet "$head" -- apps/app/package.json
+          version=$(jq -r .version apps/app/package.json)
           if [ "$version" = "$released" ]; then
             state=success
             description="This release leaves the app at $version."
             echo "$description" > check.log
-          elif ./node_modules/.bin/ieasybooks-release store check --app . > check.log 2>&1; then
+          elif ./node_modules/.bin/ieasybooks-release store check --app apps/app > check.log 2>&1; then
             state=success
             description=$(tail -1 check.log)
           else

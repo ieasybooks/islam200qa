@@ -83,18 +83,7 @@ jobs:
         with:
           ref: ${{ steps.commit.outputs.sha }}
           persist-credentials: false
-      # mise.toml pins Flutter for Macs and the workflows alike.
-      - name: Read the Flutter version
-        id: flutter
-        run: |
-          version=$(sed -n 's/^flutter = "\(.*\)"$/\1/p' mise.toml)
-          test -n "$version" || { echo "::error::mise.toml pins no Flutter version."; exit 1; }
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          channel: stable
-          flutter-version: ${{ steps.flutter.outputs.version }}
-      # Wrangler runs on Node.
+      # Expo's export and Wrangler run on Node.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -102,8 +91,9 @@ jobs:
         with:
           bun-version: 1.4.4
       - run: bun install --frozen-lockfile
-      - run: flutter pub get --enforce-lockfile
-      # Before the deploy token is in the job's environment.
+      # Before the deploy token is in the job's environment: the book, the
+      # export with the lessons' media on islam200qa-media.ieasybooks.com, and
+      # its checks (scripts/web-build.ts).
       - name: Build the release
         run: bun run web:build
 
@@ -148,6 +138,8 @@ jobs:
           expect-refused: |
             ANDROID_UPLOAD_KEYSTORE
             GOOGLE_PLAY_SERVICE_ACCOUNT
+            APPLE_DISTRIBUTION_CERTIFICATE_PASSWORD
+            ISLAM200QA_MEDIA_SECRET_ACCESS_KEY
             SHAWARED_WEB_DEPLOY_TOKEN
             MOFIED_WEB_DEPLOY_TOKEN
             MUSICLESS_WEB_DEPLOY_TOKEN

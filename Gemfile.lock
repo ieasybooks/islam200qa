@@ -1,3 +1,11 @@
+GIT
+  remote: https://github.com/ieasybooks/release.git
+  revision: c361cc1146ffe9349e3b6e592c5bfa0260499bf6
+  ref: c361cc1146ffe9349e3b6e592c5bfa0260499bf6
+  glob: ruby/*.gemspec
+  specs:
+    ieasybooks-release (2.1.1)
+
 GEM
   remote: https://rubygems.org/
   specs:
@@ -279,6 +287,7 @@ PLATFORMS
 
 DEPENDENCIES
   fastlane (= 2.241.2)
+  ieasybooks-release!
 
 CHECKSUMS
   CFPropertyList (3.0.8) sha256=2c99d0d980536d3d7ab252f7bd59ac8be50fbdd1ff487c98c949bb66bb114261
@@ -332,6 +341,7 @@ CHECKSUMS
   googleauth (1.17.7) sha256=9db21857ddbe055a8b0d44ddb75d4ceda97511167431e30121c77c25a9ce9fe5
   highline (2.0.3) sha256=2ddd5c127d4692721486f91737307236fe005352d12a4202e26c48614f719479
   http-cookie (1.1.6) sha256=ba4b82be64de61dc281243dac70e3c382c45142f20268ed9276a3670c93feaa9
+  ieasybooks-release (2.1.1)
   io-console (0.9.5) sha256=83dd9bbf4c4680416629245b39cd4212eb5f4d9a4ea91804870c1f6b846414d5
   irb (1.19.0) sha256=55ee56acbdd6c9fe06a2e6909f46a24e5c41f45f16906bab04e8049cf46f1d27
   jmespath (1.6.2) sha256=238d774a58723d6c090494c8879b5e9918c19485f7e840f2c1c7532cf84ebcb1
@@ -395,4 +405,4 @@ CHECKSUMS
   xcpretty-travis-formatter (1.0.1) sha256=aacc332f17cb7b2cba222994e2adc74223db88724fe76341483ad3098e232f93
 
 BUNDLED WITH
-  4.0.10
+  4.0.20

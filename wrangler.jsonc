@@ -7,13 +7,13 @@
   "preview_urls": false,
   // Terraform in ieasybooks/infrastructure owns the islam200qa.ieasybooks.com
   // custom domain. Omit routes: Wrangler must not manage that association on
-  // deploys. There is no Worker script, only the Flutter web build.
+  // deploys. There is no Worker script, only the app's web export, finished by
+  // scripts/web-build.ts.
   "assets": {
-    "directory": "./build/web",
-    // The app routes its own addresses (/, /privacy, /12): any address that
-    // isn't a file answers with index.html and a 200, as Netlify's
-    // web/_redirects (/* /index.html 200) did. web/_headers keeps those
-    // answers from being cached.
-    "not_found_handling": "single-page-application",
+    "directory": "./apps/app/dist",
+    // /12 answers with 12.html, without a redirect; /12.html redirects to /12.
+    "html_handling": "auto-trailing-slash",
+    // An address that isn't a file is a 404 with the not-found page, 404.html.
+    "not_found_handling": "404-page",
   },
 }
