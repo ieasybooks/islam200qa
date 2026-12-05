@@ -1,7 +1,8 @@
 import { ScrollViewStyleReset, useServerDocumentContext } from "expo-router/html";
 import type { ReactNode } from "react";
 import { RESPONSIVE_CSS } from "../lib/responsive";
-import { APP_NAME } from "../lib/site";
+import { APP_NAME, APP_PATH } from "../lib/site";
+import { storeRedirect } from "../lib/stores";
 import { day, night, paletteCss } from "../lib/theme";
 
 // The document around every web page, rendered ahead of time. The colours are CSS custom
@@ -20,13 +21,16 @@ body { overflow: hidden; margin: 0; }
 [data-field]:has(:focus-visible) { border-color: var(--acc) !important; }
 `;
 
-export default function Root({ children }: { children: ReactNode }) {
+export default function Root({ children, pathname }: { children: ReactNode; pathname: string }) {
   const { htmlAttributes, bodyAttributes, headNodes, bodyNodes } = useServerDocumentContext();
   return (
     <html {...htmlAttributes} lang="ar" dir="rtl">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        {/* /app sends a phone on to its store before the app's scripts run (React puts the page's
+            meta and preload tags ahead of every script). */}
+        {pathname === APP_PATH && <script dangerouslySetInnerHTML={{ __html: storeRedirect }} />}
         <meta name="theme-color" content={day.bg} media="(prefers-color-scheme: light)" />
         <meta name="theme-color" content={night.bg} media="(prefers-color-scheme: dark)" />
         <meta name="apple-mobile-web-app-title" content={APP_NAME} />

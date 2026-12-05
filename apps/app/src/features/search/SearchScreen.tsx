@@ -63,6 +63,9 @@ export function SearchScreen() {
             returnKeyType="search"
             accessibilityLabel={SECTIONS.search.title}
             style={[styles.input, { color: p.ink }, Platform.OS !== "web" && start]}
+            // React Native Web gives a field dir="auto", which an empty field reads as left to
+            // right, the placeholder too: it runs right to left, as the page does.
+            {...(Platform.OS === "web" ? ({ dir: "rtl" } as object) : null)}
           />
           {q !== "" && <IconButton icon="x" label="مسح" size={16} box={32} color={p.ink2} onPress={() => setQ("")} />}
         </View>

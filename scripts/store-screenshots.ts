@@ -12,13 +12,13 @@
 //
 // The icons need rsvg-convert (brew install librsvg).
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, type Browser, type Page } from "playwright";
 import { night } from "../apps/app/src/lib/palette.ts";
 import { image } from "./app-icons.ts";
+import { drawBanner } from "./banner.ts";
 
 const ROOT = join(import.meta.dir, "..");
 const SITE = process.env.SITE ?? "http://localhost:8091";
@@ -106,30 +106,6 @@ async function screenshots(browser: Browser, out: string) {
   }
 }
 
-/** Google Play's 1024x500 banner: the mark in lamplight, the name and the book. */
-async function featureGraphic(browser: Browser, file: string) {
-  const fonts = createRequire(join(ROOT, "apps/app/package.json"));
-  const font = (name: string, path: string) =>
-    `@font-face { font-family: ${name}; src: url(data:font/ttf;base64,${readFileSync(fonts.resolve(path)).toString("base64")}); }`;
-  const html = `<!doctype html><html lang="ar" dir="rtl"><head><style>
-    ${font("Ui", "@expo-google-fonts/ibm-plex-sans-arabic/600SemiBold/IBMPlexSansArabic_600SemiBold.ttf")}
-    ${font("Text", "@expo-google-fonts/noto-naskh-arabic/400Regular/NotoNaskhArabic_400Regular.ttf")}
-    html, body { margin: 0; width: 1024px; height: 500px; background: ${night.bg}; }
-    body { display: flex; align-items: center; justify-content: center; gap: 4px; }
-    .mark { width: 216px; height: 216px; }
-    .name { font: 600 64px/1.3 Ui; color: ${night.ink}; margin: 0; }
-    .book { font: 400 34px/1.5 Text; color: ${night.acc}; margin: 10px 0 0; }
-  </style></head><body>
-    <div class="mark">${image(216, 1, night.acc)}</div>
-    <div><p class="name">الإسلام في ٢٠٠ سؤال وجواب</p><p class="book">أعلام السنة المنشورة، بشرح مرئي ومسموع</p></div>
-  </body></html>`;
-  const page = await browser.newPage({ viewport: { width: 1024, height: 500 }, deviceScaleFactor: 1 });
-  await page.setContent(html);
-  await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: file });
-  await page.close();
-}
-
 /** The icons the stores show on their listings: the app's icon at 512 and 216 pixels. */
 function storeIcons(out: string) {
   const work = mkdtempSync(join(tmpdir(), "store-icons-"));
@@ -155,7 +131,8 @@ if (import.meta.main) {
   storeIcons(out);
   const browser = await chromium.launch({ channel: "chrome" });
   try {
-    await featureGraphic(browser, join(out, "google-play/ar/feature-graphic.png"));
+    // Google Play's 1024x500 feature graphic.
+    await drawBanner(browser, 1024, 500, join(out, "google-play/ar/feature-graphic.png"));
     await screenshots(browser, out);
   } finally {
     await browser.close();

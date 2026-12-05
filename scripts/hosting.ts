@@ -41,6 +41,7 @@ const TYPES: Record<string, RegExp> = {
   ".js": /^(application|text)\/javascript/,
   ".json": /^application\/json/,
   ".png": /^image\/png/,
+  ".webp": /^image\/webp/,
   ".svg": /^image\/svg\+xml/,
   ".ico": /^image\/(x-icon|vnd\.microsoft\.icon)/,
   ".ttf": /^font\/ttf/,
@@ -51,10 +52,11 @@ const TYPES: Record<string, RegExp> = {
 // The beacon the ieasybooks.com zone's Web Analytics adds to the live site's pages for browsers.
 const BEACON = /<script[^>]*static\.cloudflareinsights\.com[^>]*><\/script>/g;
 
-/** The app's pages besides the book's: the tabs, search, and the site's own pages in both languages. */
+/** The app's pages besides the book's: the tabs, search, /app, and the site's own pages in both languages. */
 export const PAGES = [
   "/",
   "/search",
+  "/app",
   "/saved",
   "/downloads",
   "/settings",
