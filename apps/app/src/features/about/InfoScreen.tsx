@@ -5,7 +5,7 @@ import { Dir } from "../../components/Dir";
 import { BackBar, Page } from "../../components/Page";
 import { Mark } from "../../components/svg";
 import { Muted, Pill, Txt } from "../../components/ui";
-import { Title } from "../../lib/nav";
+import { Title } from "../../lib/title";
 import { infoPath } from "../../lib/site";
 import { font, hairline, text, usePalette } from "../../lib/theme";
 import { infoLinks } from "./pages";

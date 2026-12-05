@@ -9,7 +9,7 @@ import { Icon } from "../../components/svg";
 import { card, IconButton, Muted, Txt } from "../../components/ui";
 import { countLessons, SEP } from "../../lib/ar";
 import { answerText, crumb, heading, nextOf, place, siblings, type Lesson } from "../../lib/book";
-import { Title } from "../../lib/nav";
+import { Title } from "../../lib/title";
 import { Only, responsive, useLayout } from "../../lib/responsive";
 import { useShare } from "../../lib/share";
 import { lessonPath, SITE } from "../../lib/site";

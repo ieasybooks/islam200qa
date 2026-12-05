@@ -6,7 +6,7 @@ import { BackBar, column } from "../../components/Page";
 import { Bar, Muted, Txt } from "../../components/ui";
 import { ar, countLessons, length, SEP } from "../../lib/ar";
 import { lesson, lessonsIn, range, seconds, type Chapter, type Node } from "../../lib/book";
-import { Title } from "../../lib/nav";
+import { Title } from "../../lib/title";
 import { useLayout } from "../../lib/responsive";
 import { useSaved } from "../../lib/state";
 import { font, text, usePalette } from "../../lib/theme";

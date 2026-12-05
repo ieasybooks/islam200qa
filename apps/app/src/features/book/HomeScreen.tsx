@@ -10,7 +10,7 @@ import { Bar, IconButton, Muted, Txt } from "../../components/ui";
 import { ar, clock, countLessons, length, SEP } from "../../lib/ar";
 import { CHAPTERS, heading, INTRO, LECTURER, lesson, LESSONS, OUTRO, place, range, seconds, TOTAL_SECONDS, type Chapter, type Lesson } from "../../lib/book";
 import { HOME_DESCRIPTION } from "../../lib/meta";
-import { Title } from "../../lib/nav";
+import { Title } from "../../lib/title";
 import { Only } from "../../lib/responsive";
 import { APP_NAME, chapterPath, lessonPath, SECTIONS } from "../../lib/site";
 import { progressOf, totals, useSaved, type Saved } from "../../lib/state";

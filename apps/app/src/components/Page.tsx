@@ -2,10 +2,11 @@ import { usePathname } from "expo-router";
 import { useEffect, useRef, type ReactNode } from "react";
 import { ScrollView, StyleSheet, View, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { goBack, Title } from "../lib/nav";
+import { goBack } from "../lib/nav";
 import { responsive, useLayout } from "../lib/responsive";
 import { onTabAgain } from "../lib/top";
 import { font, text } from "../lib/theme";
+import { Title } from "../lib/title";
 import { IconButton, Muted, Txt } from "./ui";
 
 /** The width of a page's content: the window on phones, a centred column on wide windows. */
