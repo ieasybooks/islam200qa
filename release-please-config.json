@@ -5,7 +5,7 @@
   "bootstrap-sha": "c924088d55ac3d9bc8c12578ba95fe1553663510",
   "packages": {
     "apps/app": {
-      "component": "app",
+      "package-name": "",
       "include-component-in-tag": false
     }
   }
